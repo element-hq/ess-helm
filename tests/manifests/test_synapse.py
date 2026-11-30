@@ -4,6 +4,9 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
 
+import random
+import string
+
 import pyhelm3
 import pytest
 import yaml
@@ -196,3 +199,88 @@ async def test_invalid_yaml_in_synapse_additional_fails(values, make_templates):
         pyhelm3.errors.FailedToRenderChartError, match="synapse.additional\\['invalid.yaml'\\] is invalid:"
     ):
         await make_templates(values)
+
+
+def return_synapse_config(templates, filename):
+    for template in templates:
+        if template["kind"] == "ConfigMap" and "synapse" in template["metadata"]["name"]:
+            synapse_config = template["data"][filename]
+            return yaml.safe_load(synapse_config)
+
+
+@pytest.mark.parametrize("values_file", ["synapse-minimal-values.yaml"])
+@pytest.mark.asyncio_cooperative
+async def test_synapse_with_no_workers_doesnt_render_redis_settings(templates):
+    synapse_config = return_synapse_config(templates, "04-homeserver-overrides.yaml")
+
+    assert "redis" not in synapse_config, (
+        "Redis was unexpectedly present in the Synapse config when there are no workers"
+    )
+
+
+@pytest.mark.parametrize("values_file", ["synapse-worker-example-values.yaml"])
+@pytest.mark.asyncio_cooperative
+async def test_synapse_with_workers_renders_redis_settings(release_name, namespace, templates):
+    synapse_config = return_synapse_config(templates, "04-homeserver-overrides.yaml")
+
+    assert "redis" in synapse_config, "No redis settings in the Synapse config when workers are enabled"
+
+    redis_config = synapse_config["redis"]
+    assert redis_config["enabled"], "Redis not enabled in the Synapse config"
+    assert redis_config["host"] == f"{release_name}-valkey.{namespace}.svc.cluster.local.", (
+        "The Redis settings aren't pointing at the in-chart Valkey"
+    )
+    assert redis_config["port"] == 6379, "The Redis port isn't correct for the in-chart Valkey"
+    assert redis_config["dbid"] == 0, "The Redis DB ID isn't correct for Synapse"
+    assert not redis_config["use_tls"], "The in-chart Valkey doesn't run with TLS"
+    assert "password" not in redis_config, "The in-chart Valkey doesn't run with authentication"
+
+
+@pytest.mark.parametrize("values_file", ["synapse-minimal-values.yaml", "synapse-worker-example-values.yaml"])
+@pytest.mark.asyncio_cooperative
+async def test_synapse_always_uses_external_redis_or_valkey_settings(values, namespace, make_templates):
+    # Minimal settings
+    random_suffix = "".join(random.choices(string.ascii_lowercase, k=10))
+    values["synapse"]["redisOrValkey"] = {"host": "pytest-{{ .Release.Namespace }}-" + random_suffix}
+    templates = await make_templates(values)
+    synapse_config = return_synapse_config(templates, "04-homeserver-overrides.yaml")
+
+    assert "redis" in synapse_config, "No redis settings in the Synapse config when provided by values"
+
+    redis_config = synapse_config["redis"]
+    assert redis_config["enabled"], "Redis not enabled in the Synapse config"
+    assert redis_config["host"] == f"pytest-{namespace}-{random_suffix}", (
+        "The Redis settings aren't pointing at the configured host after templating"
+    )
+    assert redis_config["port"] == 6379, "The Redis port hasn't defaulted correctly when omitted in the values"
+    assert redis_config["dbid"] == 0, "The Redis DB ID hasn't defaulted correctly when omitted in the values"
+    assert not redis_config["use_tls"], (
+        "The Redis TLS settings hasn't default correctly omitted when omitted in the values"
+    )
+    assert "password" not in redis_config, "The Redis password hasn't been omitted when omitted in the values"
+
+    # With optional settings added in
+    values["synapse"]["redisOrValkey"] |= {
+        "port": random.randint(1000, 2000),
+        "db": random.randint(1, 15),
+        "tls": True,
+        "password": {"value": "".join(random.choices(string.ascii_lowercase, k=10))},
+    }
+
+    templates = await make_templates(values)
+    synapse_config = return_synapse_config(templates, "04-homeserver-overrides.yaml")
+
+    assert "redis" in synapse_config, "No redis settings in the Synapse config when provided by values"
+
+    redis_config = synapse_config["redis"]
+    expected_redis = values["synapse"]["redisOrValkey"]
+    assert redis_config["enabled"], "Redis not enabled in the Synapse config"
+    assert redis_config["host"] == f"pytest-{namespace}-{random_suffix}", (
+        "The Redis settings aren't pointing at the configured host after templating"
+    )
+    assert redis_config["port"] == expected_redis["port"], "The Redis port hasn't been configured correctly"
+    assert redis_config["dbid"] == expected_redis["db"], "The Redis DB ID hasn't been configured correctly"
+    assert redis_config["use_tls"] == expected_redis["tls"], "The Redis TLS settings haven't been configured correctly"
+    assert redis_config["password"] == "${SYNAPSE_REDIS_PASSWORD}", (
+        "The Redis password hasn't been configured to be the environment variable for replacing"
+    )
