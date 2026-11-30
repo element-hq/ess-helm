@@ -214,19 +214,17 @@ redis:
 {{- with coalesce .redisOrValkey .redis }}
   host: "{{ tpl .host $root }}"
   port: {{ .port | default 6379 }}
-{{- if .db }}
-  dbid: {{ .db }}
-{{- end }}
+  dbid: {{ .db | default 0 }}
 {{- if .password }}
   password: ${SYNAPSE_REDIS_PASSWORD}
 {{- end }}
-{{- if .tls }}
-  use_tls: true
-{{- end }}
+  use_tls: {{ .tls | default false }}
 {{- end }}
 {{- else }}
   host: "{{ $root.Release.Name }}-valkey.{{ $root.Release.Namespace }}.svc.{{ $root.Values.clusterDomain }}"
+  port: 6379
   dbid: 0
+  use_tls: false
 {{- end }}
 {{- if include "element-io.synapse.streamWriterWorkers" (dict "root" $root) | fromJsonArray }}
 
