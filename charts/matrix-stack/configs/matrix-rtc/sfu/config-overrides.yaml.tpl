@@ -78,9 +78,7 @@ redis:
 {{- if or .redisOrValkey .redis }}
 {{- with coalesce .redisOrValkey .redis }}
   address: {{ tpl .host $root }}:{{ .port | default 6379 }}
-{{- with .db }}
-  db: {{ . }}
-{{- end }}
+  db: {{ .db | default 0 }}
 {{- if .password }}
   password: ${SFU_REDIS_PASSWORD}
 {{- end }}
@@ -90,6 +88,8 @@ redis:
 {{- else }}
   address: "{{ $root.Release.Name }}-valkey.{{ $root.Release.Namespace }}.svc.{{ $root.Values.clusterDomain }}:6379"
   db: 3
+  tls:
+    enabled: false
 {{- end }}
 
 room:
