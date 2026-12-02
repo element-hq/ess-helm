@@ -7,6 +7,30 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 <!-- towncrier release notes start -->
 
+# ESS Community Helm Chart 26.12.0 (2026-12-02)
+
+## Changed
+
+- Make Redis or Valkey defaults explicit in the Synapse configuration. (#1852)
+- Make Redis or Valkey defaults explicit in the MatrixRTC SFU configuration. (#1852)
+- Upgrade HAProxy to v3.4.9.
+
+  Full Changelogs:
+  - [v3.4.9](https://fossies.org/linux/haproxy/CHANGELOG)
+
+  (#1854)
+
+## Fixed
+
+- Fix Hookshot `openIdOverrides` being incorrectly parented in example values files. (#1846)
+
+## Internal
+
+- Zizmor: correct line numbers of some suppressions. (#1658)
+- CI: authenticate the Matrix Authentication Service GraphQL integration test with a Bearer token. (#1845)
+- Add manifest tests asserting the state of the Redis or Valkey settings in configuration files. (#1852)
+
+
 # ESS Community Helm Chart 26.11.4 (2026-11-26)
 
 ## Removed / Breaking Changes
