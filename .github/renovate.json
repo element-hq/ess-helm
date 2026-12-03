@@ -6,6 +6,7 @@
   "lockFileMaintenance": {
     "enabled": true
   },
+  "prConcurrentLimit": 0,
   "minimumReleaseAge": "7 days",
   "ignorePaths": [
     "charts/*/values.yaml"
