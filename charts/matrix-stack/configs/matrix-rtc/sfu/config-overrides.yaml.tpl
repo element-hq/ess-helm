@@ -79,6 +79,9 @@ redis:
   address: {{ tpl .host $root }}:{{ .port | default 6379 }}
   db: {{ .db | default 0 }}
 {{- if .password }}
+{{- with .username }}
+  username: {{ . }}
+{{- end }}
   password: ${SFU_REDIS_PASSWORD}
 {{- end }}
   tls:

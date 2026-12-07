@@ -233,6 +233,7 @@ async def test_synapse_with_workers_renders_redis_settings(release_name, namespa
     assert redis_config["port"] == 6379, "The Redis port isn't correct for the in-chart Valkey"
     assert redis_config["dbid"] == 0, "The Redis DB ID isn't correct for Synapse"
     assert not redis_config["use_tls"], "The in-chart Valkey doesn't run with TLS"
+    assert "username" not in redis_config, "The in-chart Valkey doesn't run with ACLs"
     assert "password" not in redis_config, "The in-chart Valkey doesn't run with authentication"
 
 
@@ -257,9 +258,10 @@ async def test_synapse_always_uses_external_redis_or_valkey_settings(values, nam
     assert not redis_config["use_tls"], (
         "The Redis TLS settings hasn't default correctly omitted when omitted in the values"
     )
+    assert "username" not in redis_config, "The Redis username hasn't been omitted when omitted in the values"
     assert "password" not in redis_config, "The Redis password hasn't been omitted when omitted in the values"
 
-    # With optional settings added in
+    # With most optional settings added in, we keep username out as password on its own is acceptable
     values["synapse"]["redisOrValkey"] |= {
         "port": random.randint(1000, 2000),
         "db": random.randint(1, 15),
@@ -281,6 +283,19 @@ async def test_synapse_always_uses_external_redis_or_valkey_settings(values, nam
     assert redis_config["port"] == expected_redis["port"], "The Redis port hasn't been configured correctly"
     assert redis_config["dbid"] == expected_redis["db"], "The Redis DB ID hasn't been configured correctly"
     assert redis_config["use_tls"] == expected_redis["tls"], "The Redis TLS settings haven't been configured correctly"
+    assert "username" not in redis_config, "The Redis username hasn't been omitted when omitted in the values"
     assert redis_config["password"] == "${SYNAPSE_REDIS_PASSWORD}", (
         "The Redis password hasn't been configured to be the environment variable for replacing"
     )
+    values["synapse"]["redisOrValkey"] |= {
+        "username": "".join(random.choices(string.ascii_lowercase, k=10)),
+    }
+
+    templates = await make_templates(values)
+    synapse_config = return_synapse_config(templates, "04-homeserver-overrides.yaml")
+
+    assert "redis" in synapse_config, "No redis settings in the Synapse config when provided by values"
+
+    redis_config = synapse_config["redis"]
+    expected_redis = values["synapse"]["redisOrValkey"]
+    assert redis_config["username"] == expected_redis["username"], "The Redis username hasn't been configured correctly"

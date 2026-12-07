@@ -507,6 +507,10 @@ extraObjects: {}
 
   ## Redis/Valkey database number (0-15)
   # db: 0
+
+  ## Redis username
+  ## Optional. Password can be used without a username
+  # username:
 {{ (credential("Redis/Valkey password (optional - many managed services require auth)", "password") | indent(2)) }}
 
   ## Enable TLS for Redis/Valkey connection

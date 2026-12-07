@@ -100,7 +100,7 @@ app.kubernetes.io/version: {{ include "element-io.ess-library.labels.makeSafe" .
 env:
 {{- with .redisOrValkey }}
 - name: "LIVEKIT_REDIS_URL"
-  value: "redis{{ if .tls }}s{{ end }}://{{ tpl .host $root }}:{{ .port | default 6379 }}/{{ .db | default 0 }}"
+  value: "redis{{ if .tls }}s{{ end }}://{{ if .password }}{{ with .username }}{{ . }}@{{ end }}{{ end }}{{ tpl .host $root }}:{{ .port | default 6379 }}/{{ .db | default 0 }}"
 {{- with .password }}
 - name: LIVEKIT_REDIS_PASSWORD
   valueFrom:

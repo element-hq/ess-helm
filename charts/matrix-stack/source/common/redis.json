@@ -20,6 +20,10 @@
       "maximum": 15,
       "default": 0
     },
+    "username": {
+      "type": "string",
+      "description": "Optional username if using Redis ACLs"
+    },
     "password": {
       "$ref": "file://common/credential.json"
     },

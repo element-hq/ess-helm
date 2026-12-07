@@ -34,7 +34,7 @@ encryption:
 
 cache:
 {{- with .redisOrValkey }}
-  redisUri: "redis{{ if .tls }}s{{ end }}://{{ if .password }}:${HOOKSHOT_REDIS_PASSWORD}@{{ end }}{{ tpl .host $root }}:{{ .port | default 6379 }}/{{ .db | default 0 }}"
+  redisUri: "redis{{ if .tls }}s{{ end }}://{{ if .password }}{{ with .username }}{{ . }}{{ end }}:${HOOKSHOT_REDIS_PASSWORD}@{{ end }}{{ tpl .host $root }}:{{ .port | default 6379 }}/{{ .db | default 0 }}"
 {{- else }}
   redisUri: "redis://{{ $root.Release.Name }}-valkey.{{ $root.Release.Namespace }}.svc.{{ $root.Values.clusterDomain }}:6379/1"
 {{- end }}

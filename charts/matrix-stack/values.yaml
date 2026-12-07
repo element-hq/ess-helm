@@ -724,6 +724,10 @@ matrixRTC:
     ## Redis/Valkey database number (0-15)
     # db: 0
 
+    ## Redis username
+    ## Optional. Password can be used without a username
+    # username:
+
     ## Redis/Valkey password (optional - many managed services require auth).
     ## It can either be provided inline in the Helm chart e.g.:
     ## password:
@@ -1125,6 +1129,10 @@ matrixRTC:
 
       ## Redis/Valkey database number (0-15)
       # db: 0
+
+      ## Redis username
+      ## Optional. Password can be used without a username
+      # username:
 
       ## Redis/Valkey password (optional - many managed services require auth).
       ## It can either be provided inline in the Helm chart e.g.:
@@ -2567,6 +2575,10 @@ hookshot:
 
     ## Redis/Valkey database number (0-15)
     # db: 0
+
+    ## Redis username
+    ## Optional. Password can be used without a username
+    # username:
 
     ## Redis/Valkey password (optional - many managed services require auth).
     ## It can either be provided inline in the Helm chart e.g.:
@@ -4712,6 +4724,10 @@ synapse:
 
     ## Redis/Valkey database number (0-15)
     # db: 0
+
+    ## Redis username
+    ## Optional. Password can be used without a username
+    # username:
 
     ## Redis/Valkey password (optional - many managed services require auth).
     ## It can either be provided inline in the Helm chart e.g.:

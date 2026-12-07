@@ -424,6 +424,7 @@ async def test_matrix_rtc_authoriser_renders_redis_settings(release_name, namesp
     assert redis_uri.port == 6379, "The Redis port isn't correct for the in-chart Valkey"
     assert redis_uri.path == "/2", "The Redis DB ID isn't correct for the MatrixRTC authoriser"
     assert redis_uri.scheme == "redis", "The in-chart Valkey doesn't run with TLS"
+    assert not redis_uri.username, "The in-chart Valkey doesn't run with ACLs"
     assert not redis_uri.password, "The in-chart Valkey doesn't run with authentication"
     assert "LIVEKIT_REDIS_PASSWORD" not in env, "The in-chart Valkey doesn't run with authentication"
 
@@ -441,6 +442,7 @@ async def test_matrix_rtc_sfu_renders_redis_settings(release_name, namespace, te
     )
     assert redis_config["db"] == 3, "The Redis DB ID isn't correct for the SFU"
     assert not redis_config["tls"]["enabled"], "The in-chart Valkey doesn't run with TLS"
+    assert "username" not in redis_config, "The in-chart Valkey doesn't run with ACLs"
     assert "password" not in redis_config, "The in-chart Valkey doesn't run with authentication"
 
 
@@ -464,10 +466,11 @@ async def test_matrixrtc_authoriser_always_uses_external_redis_or_valkey_setting
     assert redis_uri.port == 6379, "The Redis port hasn't defaulted correctly"
     assert redis_uri.path == "/0", "The Redis DB ID hasn't been omitted when omitted in the values"
     assert redis_uri.scheme == "redis", "The Redis TLS settings haven't been omitted when omitted in the values"
+    assert not redis_uri.username, "The Redis username hasn't been omitted when omitted in the values"
     assert not redis_uri.password, "The Redis password hasn't been omitted when omitted in the values"
     assert "LIVEKIT_REDIS_PASSWORD" not in env, "The Redis password hasn't been omitted when omitted in the values"
 
-    # With optional settings added in
+    # With most optional settings added in, we keep username out as password on its own is acceptable
     values["matrixRTC"]["redisOrValkey"] |= {
         "port": random.randint(1000, 2000),
         "db": random.randint(1, 15),
@@ -489,8 +492,19 @@ async def test_matrixrtc_authoriser_always_uses_external_redis_or_valkey_setting
     assert redis_uri.scheme == "rediss" if expected_redis["tls"] else "redis", (
         "The Redis TLS settings haven't been configured correctly"
     )
+    assert not redis_uri.username, "The Redis username hasn't been omitted when omitted in the values"
     assert not redis_uri.password, "The Redis password has been set in the URI directly"
     assert "LIVEKIT_REDIS_PASSWORD" in env, "The Redis password hasn't been set in the dedicated environment variable"
+
+    values["matrixRTC"]["redisOrValkey"] |= {"username": "".join(random.choices(string.ascii_lowercase, k=10))}
+
+    templates = await make_templates(values)
+    env = authorisation_service_env(templates, release_name)
+
+    assert "LIVEKIT_REDIS_URL" in env, "No Redis URI in the authoriser environemt"
+    redis_uri = urlsplit(env["LIVEKIT_REDIS_URL"])
+    expected_redis = values["matrixRTC"]["redisOrValkey"]
+    assert redis_uri.username == expected_redis["username"], "The Redis username hasn't been set in the URL directly"
 
 
 @pytest.mark.parametrize("values_file", ["matrix-rtc-minimal-values.yaml"])
@@ -516,9 +530,10 @@ async def test_matrixrtc_sfu_always_uses_external_redis_or_valkey_settings(
     assert not redis_config["tls"]["enabled"], (
         "The Redis TLS settings hasn't default correctly omitted when omitted in the values"
     )
+    assert "username" not in redis_config, "The Redis username hasn't been omitted when omitted in the values"
     assert "password" not in redis_config, "The Redis password hasn't been omitted when omitted in the values"
 
-    # With optional settings added in
+    # With most optional settings added in, we keep username out as password on its own is acceptable
     values["matrixRTC"]["sfu"]["redisOrValkey"] |= {
         "port": random.randint(1000, 2000),
         "db": random.randint(1, 15),
@@ -540,6 +555,19 @@ async def test_matrixrtc_sfu_always_uses_external_redis_or_valkey_settings(
     assert redis_config["tls"]["enabled"] == expected_redis["tls"], (
         "The Redis TLS settings haven't been configured correctly"
     )
+    assert "username" not in redis_config, "The Redis username hasn't been omitted when omitted in the values"
     assert redis_config["password"] == "${SFU_REDIS_PASSWORD}", (
         "The Redis password hasn't been configured to be the environment variable for replacing"
     )
+    values["matrixRTC"]["sfu"]["redisOrValkey"] |= {
+        "username": "".join(random.choices(string.ascii_lowercase, k=10)),
+    }
+
+    templates = await make_templates(values)
+    sfu_config = return_sfu_config(templates, release_name, "config-overrides.yaml")
+
+    assert "redis" in sfu_config, "No redis settings in the SFU config"
+
+    redis_config = sfu_config["redis"]
+    expected_redis = values["matrixRTC"]["sfu"]["redisOrValkey"]
+    assert redis_config["username"] == expected_redis["username"], "The Redis username hasn't been configured correctly"
