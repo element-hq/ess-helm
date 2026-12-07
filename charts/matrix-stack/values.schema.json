@@ -1423,9 +1423,6 @@
             "redisOrValkey": {
               "$ref": "#/$defs/common_redis"
             },
-            "redis": {
-              "$ref": "#/$defs/common_redis"
-            },
             "additional": {
               "$ref": "#/$defs/common_additional"
             },
@@ -2493,9 +2490,6 @@
         "redisOrValkey": {
           "$ref": "#/$defs/common_redis"
         },
-        "redis": {
-          "$ref": "#/$defs/common_redis"
-        },
         "passkey": {
           "$ref": "#/$defs/common_credential"
         },
@@ -3213,9 +3207,6 @@
           "$ref": "#/$defs/common_postgres-libpq"
         },
         "redisOrValkey": {
-          "$ref": "#/$defs/common_redis"
-        },
-        "redis": {
           "$ref": "#/$defs/common_redis"
         },
         "media": {

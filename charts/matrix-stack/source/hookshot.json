@@ -22,9 +22,6 @@
     "redisOrValkey": {
       "$ref": "file://common/redis.json"
     },
-    "redis": {
-      "$ref": "file://common/redis.json"
-    },
     "passkey": {
       "$ref": "file://common/credential.json"
     },

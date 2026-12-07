@@ -206,12 +206,11 @@ instance_map:
 {{- end }}
 {{- end }}
 
-{{- if or .redisOrValkey .redis $enabledWorkers }}
+{{- if or .redisOrValkey $enabledWorkers }}
 
 redis:
   enabled: true
-{{- if or .redisOrValkey .redis }}
-{{- with coalesce .redisOrValkey .redis }}
+{{- with .redisOrValkey }}
   host: "{{ tpl .host $root }}"
   port: {{ .port | default 6379 }}
   dbid: {{ .db | default 0 }}
@@ -219,7 +218,6 @@ redis:
   password: ${SYNAPSE_REDIS_PASSWORD}
 {{- end }}
   use_tls: {{ .tls | default false }}
-{{- end }}
 {{- else }}
   host: "{{ $root.Release.Name }}-valkey.{{ $root.Release.Namespace }}.svc.{{ $root.Values.clusterDomain }}"
   port: 6379
