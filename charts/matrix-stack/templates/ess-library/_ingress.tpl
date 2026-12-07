@@ -13,16 +13,21 @@ SPDX-License-Identifier: AGPL-3.0-only
 {{- $tlsSecret := coalesce .tlsSecret $root.Values.ingress.tlsSecret -}}
 {{- if and (not $tlsSecret) $root.Values.certManager -}}
 {{- with $root.Values.certManager -}}
-{{- with .clusterIssuer -}}
-{{- $annotations = mustMergeOverwrite (dict "cert-manager.io/cluster-issuer" .) $annotations -}}
-{{- end -}}
-{{- with .issuer -}}
-{{- $annotations = mustMergeOverwrite (dict "cert-manager.io/issuer" .) $annotations -}}
-{{- end -}}
-{{- end -}}
-{{- end -}}
+{{- $annotations = mustMergeOverwrite (dict "cert-manager.io/private-key-algorithm" "RSA" "cert-manager.io/private-key-size" "3072") $annotations -}}
+{{- end }}
+{{- end }}
 {{- $annotations = mustMergeOverwrite $annotations ($root.Values.ingress.annotations | deepCopy) -}}
 {{- $annotations = mustMergeOverwrite $annotations (.annotations | deepCopy) -}}
+{{- if and (not $tlsSecret) $root.Values.certManager -}}
+{{- with $root.Values.certManager -}}
+{{- with .clusterIssuer -}}
+{{- $annotations = mustMergeOverwrite $annotations (dict "cert-manager.io/cluster-issuer" .) -}}
+{{- end -}}
+{{- with .issuer -}}
+{{- $annotations = mustMergeOverwrite $annotations (dict "cert-manager.io/issuer" .) -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
 {{- with $annotations -}}
 annotations:
   {{- toYaml . | nindent 2 }}
