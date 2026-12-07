@@ -45,6 +45,7 @@ async def test_hookshot_renders_redis_settings(release_name, namespace, template
     assert redis_uri.port == 6379, "The Redis port isn't correct for the in-chart Valkey"
     assert redis_uri.path == "/1", "The Redis DB ID isn't correct for Hookshot"
     assert redis_uri.scheme == "redis", "The in-chart Valkey doesn't run with TLS"
+    assert not redis_uri.username, "The in-chart Valkey doesn't run with ACLs"
     assert not redis_uri.password, "The in-chart Valkey doesn't run with authentication"
 
 
@@ -67,9 +68,10 @@ async def test_hookshot_always_uses_external_redis_or_valkey_settings(values, na
     assert redis_uri.port == 6379, "The Redis port hasn't defaulted correctly"
     assert redis_uri.path == "/0", "The Redis DB ID hasn't been omitted when omitted in the values"
     assert redis_uri.scheme == "redis", "The Redis TLS settings haven't been omitted when omitted in the values"
+    assert not redis_uri.username, "The Redis username hasn't been omitted when omitted in the values"
     assert not redis_uri.password, "The Redis password hasn't been omitted when omitted in the values"
 
-    # With optional settings added in
+    # With most optional settings added in, we keep username out as password on its own is acceptable
     values["hookshot"]["redisOrValkey"] |= {
         "port": random.randint(1000, 2000),
         "db": random.randint(1, 15),
@@ -92,6 +94,20 @@ async def test_hookshot_always_uses_external_redis_or_valkey_settings(values, na
     assert redis_uri.scheme == "rediss" if expected_redis["tls"] else "redis", (
         "The Redis TLS settings haven't been configured correctly"
     )
+    assert not redis_uri.username, "The Redis username hasn't been omitted when omitted in the values"
     assert redis_uri.password == "${HOOKSHOT_REDIS_PASSWORD}", (
         "The Redis password hasn't been configured to be the environment variable for replacing"
     )
+    values["hookshot"]["redisOrValkey"] |= {
+        "username": "".join(random.choices(string.ascii_lowercase, k=10)),
+    }
+
+    templates = await make_templates(values)
+    hookshot_config = return_hookshot_config(templates, "config-override.yaml")
+
+    assert "cache" in hookshot_config, "No cache settings in the Hookshot config"
+    assert "redisUri" in hookshot_config["cache"], "No Redis URI in the Hookshot cache config"
+    redis_uri = urlsplit(hookshot_config["cache"]["redisUri"])
+    expected_redis = values["hookshot"]["redisOrValkey"]
+
+    assert redis_uri.username == expected_redis["username"], "The Redis username hasn't been configured correctly"

@@ -215,6 +215,9 @@ redis:
   port: {{ .port | default 6379 }}
   dbid: {{ .db | default 0 }}
 {{- if .password }}
+{{- with .username }}
+  username: {{ . }}
+{{- end }}
   password: ${SYNAPSE_REDIS_PASSWORD}
 {{- end }}
   use_tls: {{ .tls | default false }}
