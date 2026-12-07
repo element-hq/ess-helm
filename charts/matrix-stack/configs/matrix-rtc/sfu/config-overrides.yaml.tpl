@@ -75,8 +75,7 @@ turn:
 {{- end }}
 
 redis:
-{{- if or .redisOrValkey .redis }}
-{{- with coalesce .redisOrValkey .redis }}
+{{- with .redisOrValkey }}
   address: {{ tpl .host $root }}:{{ .port | default 6379 }}
   db: {{ .db | default 0 }}
 {{- if .password }}
@@ -84,7 +83,6 @@ redis:
 {{- end }}
   tls:
     enabled: {{ .tls | default false }}
-{{- end }}
 {{- else }}
   address: "{{ $root.Release.Name }}-valkey.{{ $root.Release.Namespace }}.svc.{{ $root.Values.clusterDomain }}:6379"
   db: 3

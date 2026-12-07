@@ -98,7 +98,6 @@ app.kubernetes.io/version: {{ include "element-io.ess-library.labels.makeSafe" .
 {{- $root := .root -}}
 {{- with required "element-io.matrix-rtc-authorisation.overrideEnv missing context" .context -}}
 env:
-{{- if .redisOrValkey }}
 {{- with .redisOrValkey }}
 - name: "LIVEKIT_REDIS_URL"
   value: "redis{{ if .tls }}s{{ end }}://{{ tpl .host $root }}:{{ .port | default 6379 }}/{{ .db | default 0 }}"
@@ -112,7 +111,6 @@ env:
 {{- else }}
       name: {{ (tpl .secret $root) | quote }}
       key: {{ (tpl .secretKey $root) | quote }}
-{{- end }}
 {{- end }}
 {{- end }}
 {{- else }}
