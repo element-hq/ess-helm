@@ -7,6 +7,39 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 <!-- towncrier release notes start -->
 
+# ESS Community Helm Chart 26.12.1 (2026-12-07)
+
+## Removed / Breaking Changes
+
+- Removed deprecated `{hookshot,matrixRTC.sfu,synapse}.redis` in favour of `{hookshot,matrixRTC.sfu,synapse}.redisOrValkey`.
+
+  These were deprecated in ESS Community 26.9.1 and the replacement introduced. (#1867)
+
+## Changed
+
+- Upgrade Valkey to v9.2.1.
+
+  Full Changelogs
+  - [v9.2.0](https://github.com/valkey-io/valkey/releases/tag/9.2.0)
+  - [v9.2.1](https://github.com/valkey-io/valkey/releases/tag/9.2.1)
+
+  (#1860)
+- Default `cert-manager` managed TLS certificates to RSA 3072 private keys.
+
+  As per https://letsencrypt.org/2026/12/03/crypto-algorithms.
+  These can be changed by overriding both the `cert-manager.io/private-key-algorithm` and the `cert-manager.io/private-key-size` annotations on a given `Ingress`. (#1868)
+- Allow configuring the `username` for an external Redis or Valkey.
+
+  Set `<component>.redisOrValkey.username` to the desired value.
+  `<component>.redisOrValkey.password` without a username is still supported.
+  The username will only be rendered if a password is configured. (#1869)
+
+## Internal
+
+- Don't limit the number of open Renovate PRs. (#1859)
+- CI: allow the migration tool tests for each Python version to run to completion even if one fails. (#1862)
+
+
 # ESS Community Helm Chart 26.12.0 (2026-12-02)
 
 ## Changed
