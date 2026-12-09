@@ -10,9 +10,9 @@ rules:
       # This job do not release any artifact, we do not care about cache poisoning
       - matrix-tools.yml:57
       # This job do not release any artifact, we do not care about cache poisoning
-      - packages.yml:40
+      - packages.yml:42
       # We disable cache on releases
-      - packages.yml:85
+      - packages.yml:87
       # We disable cache on releases
       - packages.yml:153
       # We disable cache on releases
