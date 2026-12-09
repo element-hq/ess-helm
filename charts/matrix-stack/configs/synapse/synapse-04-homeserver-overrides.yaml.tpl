@@ -133,6 +133,7 @@ password_config:
 {{- if $root.Values.matrixRTC.enabled }}
 
 matrix_rtc:
+  advertise_msc4195_stable: true
   transports:
   - type: livekit
     url: {{ include "element-io.matrix-rtc-sfu.url" (dict "root" $root) }}
