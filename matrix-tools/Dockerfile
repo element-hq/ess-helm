@@ -3,7 +3,7 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-only
 
-ARG GO_VERSION=1.26.11
+ARG GO_VERSION=1.26.12
 FROM --platform=${BUILDPLATFORM} golang:${GO_VERSION} AS buildstage
 
 WORKDIR /app
