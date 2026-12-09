@@ -290,6 +290,7 @@ responsibleForMedia
   "^/_matrix/client/unstable/org.matrix.msc4140/delayed_events(/.*/restart)?$"
   "^/_synapse/admin/v1/rooms/[^/]+$"
   "^/_matrix/client/(unstable/org.matrix.msc4143|v1)/rtc/transports$"
+  "^/_matrix/client/(unstable/io.element.msc4195|v1)/rtc/livekit/(get_token|delegate_delayed_leave)$"
   "^/_matrix/client/unstable/org.matrix.msc4536/profile/query$"
 ) }}
 
@@ -372,17 +373,18 @@ responsibleForMedia
   "^/_matrix/federation/v1/make_knock/"
   "^/_matrix/federation/v1/send_knock/"
   "^/_matrix/federation/(v1|v2)/invite/"
-) }}
-
-{{- /* Not in public docs but on matrix.org */}}
-{{ $workerPaths = concat $workerPaths (list
-  "^/_matrix/federation/v1/query_auth/"
   "^/_matrix/federation/v1/event_auth/"
   "^/_matrix/federation/v1/timestamp_to_event/"
   "^/_matrix/federation/v1/exchange_third_party_invite/"
   "^/_matrix/federation/v1/user/devices/"
   "^/_matrix/key/v2/query"
   "^/_matrix/federation/v1/hierarchy/"
+  "^/_matrix/federation/(unstable/io.element.msc4195|v1)/rtc/livekit/get_token$"
+) }}
+
+{{- /* Not in public docs but on matrix.org */}}
+{{ $workerPaths = concat $workerPaths (list
+  "^/_matrix/federation/v1/query_auth/"
 ) }}
 {{- end }}
 
