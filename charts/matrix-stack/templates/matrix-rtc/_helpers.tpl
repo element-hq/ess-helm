@@ -131,8 +131,6 @@ env:
         )) }}
 - name: "LIVEKIT_URL"
   value: {{ include "element-io.matrix-rtc-sfu.url" (dict "root" $root) }}
-- name: "LIVEKIT_FULL_ACCESS_HOMESERVERS"
-  value: {{ (.restrictRoomCreationToLocalUsers | ternary (tpl $root.Values.serverName $root) "*") | quote }}
 {{- if $root.Values.synapse.enabled }}
 - name: "LIVEKIT_CS_API_URL_OVERRIDES"
   value: "{{ tpl $root.Values.serverName $root }}=http://{{ include "element-io.synapse.internal-hostport" (dict "root" $root) }}"

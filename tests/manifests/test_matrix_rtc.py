@@ -304,7 +304,6 @@ async def test_appservice_registration_is_generated_and_loaded_by_synapse(releas
     assert env["LIVEKIT_AS_REGISTRATION_FILE"] == registration_path
     assert env["LIVEKIT_HS_SERVER_NAME"] == values["serverName"]
     # Still needed for the routes that are not proxied by Synapse
-    assert "LIVEKIT_FULL_ACCESS_HOMESERVERS" in env
     assert "LIVEKIT_CS_API_URL_OVERRIDES" in env
 
 
