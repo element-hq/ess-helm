@@ -7,6 +7,78 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 <!-- towncrier release notes start -->
 
+# ESS Community Helm Chart 26.12.2 (2026-12-10)
+
+## Removed / Breaking Changes
+
+- Removed `matrixRTC.restrictRoomCreationToLocalUsers` setting.
+
+  This was deprecated in ESS Community 26.11.2 and the MatrixRTC Authoriser has removed support for the underlying setting in its latest release. (#1881)
+
+## Changed
+
+- Upgrade Matrix Authentication Service to v1.31.0.
+
+  Highlights:
+  - Allow clients to indicate which login methods they want to use
+
+  Full Changelogs:
+  - [v1.31.0](https://github.com/element-hq/matrix-authentication-service/releases/tag/v1.31.0)
+
+  (#1875)
+- Upgrade Element Admin to v0.1.21.
+
+  Highlights:
+  - Fix the app failing to start with an injected configuration
+  - Improve the default CSP header
+
+  Full Changelogs:
+  - [v0.1.21](https://github.com/element-hq/element-admin/releases/tag/v0.1.21)
+
+  (#1876)
+- Upgrade Valkey to v9.2.2.
+
+  Full Changelogs:
+  - [v9.2.2](https://github.com/valkey-io/valkey/releases/tag/9.2.2)
+
+  (#1877)
+- Upgrade `matrix-tools` to v0.10.10.
+
+  Highlights:
+  - Rebuild with Golang v1.26.12
+
+  (#1878)
+- Upgrade Synapse to v1.167.0.
+
+  Highlights:
+  - Serve the LiveKit endpoints from [MSC4195](https://github.com/matrix-org/matrix-spec-proposals/pull/4195) by default
+  - Fix a bug where an initial `/sync` would sometimes not return the leave
+
+  Full Changelogs:
+  - [v1.167.0](https://github.com/element-hq/synapse/blob/release-v1.167/CHANGES.md)
+
+  (#1879)
+- Upgrade MatrixRTC authoriser to v0.11.0.
+
+  As per [MSC4595](https://github.com/matrix-org/matrix-spec-proposals/pull/4595), `LIVEKIT_REMOTE_CAN_PUBLISH_HOMESERVERS` now defaults to being empty. This means users of remote servers don't receive the grants required for publishing media any-more unless you configure a custom value in the `LIVEKIT_REMOTE_CAN_PUBLISH_HOMESERVERS` environment variable. The previous default value granted publishing rights to users of any remote server.
+
+  Highlights:
+  - Fix support for Redis TLS connections
+  - Default `LIVEKIT_REMOTE_CAN_PUBLISH_HOMESERVERS` to empty (no remote server may publish)
+  - Embed SBOMs in binaries
+
+  Full Changelogs:
+  - [v0.11.0](https://github.com/element-hq/lk-jwt-service/releases/tag/v0.11.0)
+
+  (#1881)
+- Upgrade MatrixRTC SFU to v1.14.0.
+
+  Full Changelogs:
+  - [v1.14.0](https://github.com/livekit/livekit/releases/tag/v1.14.0)
+
+  (#1882)
+
+
 # ESS Community Helm Chart 26.12.1 (2026-12-07)
 
 ## Removed / Breaking Changes
