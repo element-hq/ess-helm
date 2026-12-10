@@ -9,10 +9,6 @@ SPDX-License-Identifier: AGPL-3.0-only
 {{- $root := .root }}
 {{- $deprecations := list }}
 
-{{- if not $root.Values.matrixRTC.restrictRoomCreationToLocalUsers }}
-{{ $deprecations = append $deprecations "matrixRTC.restrictRoomCreationToLocalUsers will be removed when MatrixRTC authoriser removes the legacy endpoints." -}}
-{{- end }}
-
 {{- with $root.Values.ingress.service }}
 {{ $deprecations = append $deprecations "ingress.service is deprecated in favour of httpService. All user values should be moved to httpService" -}}
 {{- end }}
