@@ -56,6 +56,7 @@ replicas: 1
 {{- sub_schema_values.probe("liveness") }}
 {{- sub_schema_values.probe("readiness") }}
 {{- sub_schema_values.probe("startup") }}
+{{- sub_schema_values.terminationGracePeriodSeconds() }}
 
 sfu:
   enabled: true
@@ -130,3 +131,4 @@ sfu:
 {{- sub_schema_values.probe("liveness") | indent(2) }}
 {{- sub_schema_values.probe("readiness") | indent(2) }}
 {{- sub_schema_values.probe("startup") | indent(2) }}
+{{- sub_schema_values.terminationGracePeriodSeconds(default_value=60*60) | indent(2) }}

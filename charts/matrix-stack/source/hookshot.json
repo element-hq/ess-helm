@@ -140,6 +140,9 @@
     "startupProbe": {
       "$ref": "file://common/probe.json"
     },
+    "terminationGracePeriodSeconds": {
+      "type": "integer"
+    },
     "ephemeralStorages": {
       "type": "object",
       "properties": {

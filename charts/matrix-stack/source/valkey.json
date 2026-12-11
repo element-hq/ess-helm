@@ -87,6 +87,9 @@
     "startupProbe": {
       "$ref": "file://common/probe.json"
     },
+    "terminationGracePeriodSeconds": {
+      "type": "integer"
+    },
     "serviceMonitors": {
       "$ref": "file://common/serviceMonitors.json"
     },
