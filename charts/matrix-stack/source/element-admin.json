@@ -96,6 +96,9 @@
         "integer",
         "null"
       ]
+    },
+    "terminationGracePeriodSeconds": {
+      "type": "integer"
     }
   }
 }

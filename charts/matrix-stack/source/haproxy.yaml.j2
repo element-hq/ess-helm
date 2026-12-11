@@ -42,3 +42,4 @@ hardStopAfter: 10s
 # The failureThreshold here is tweaked towards Synapse being ready
 # If Synapse isn't being deployed, unsetting this or setting it to 3 maybe more appropriate
 {{- sub_schema_values.probe("startup", failureThreshold=150, periodSeconds=2) }}
+{{- sub_schema_values.terminationGracePeriodSeconds() }}

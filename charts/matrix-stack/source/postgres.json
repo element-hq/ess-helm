@@ -126,6 +126,9 @@
     "serviceMonitors": {
       "$ref": "file://common/serviceMonitors.json"
     },
+    "terminationGracePeriodSeconds": {
+      "type": "integer"
+    },
     "ephemeralStorages": {
       "type": "object",
       "properties": {
