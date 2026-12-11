@@ -111,6 +111,9 @@
         "topologySpreadConstraints": {
           "$ref": "file://common/topologySpreadConstraints.json"
         },
+        "terminationGracePeriodSeconds": {
+          "type": "integer"
+        },
         "ephemeralStorages": {
           "type": "object",
           "properties": {
@@ -211,6 +214,9 @@
         "integer",
         "null"
       ]
+    },
+    "terminationGracePeriodSeconds": {
+      "type": "integer"
     }
   }
 }

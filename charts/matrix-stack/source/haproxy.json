@@ -80,6 +80,9 @@
     },
     "startupProbe": {
       "$ref": "file://common/probe.json"
+    },
+    "terminationGracePeriodSeconds": {
+      "type": "integer"
     }
   }
 }

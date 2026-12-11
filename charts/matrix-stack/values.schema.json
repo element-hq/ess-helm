@@ -915,6 +915,9 @@
         },
         "topologySpreadConstraints": {
           "$ref": "#/$defs/common_topologySpreadConstraints"
+        },
+        "terminationGracePeriodSeconds": {
+          "type": "integer"
         }
       },
       "additionalProperties": false
@@ -1216,6 +1219,9 @@
         },
         "topologySpreadConstraints": {
           "$ref": "#/$defs/common_topologySpreadConstraints"
+        },
+        "terminationGracePeriodSeconds": {
+          "type": "integer"
         }
       },
       "additionalProperties": false
@@ -1345,6 +1351,9 @@
         },
         "startupProbe": {
           "$ref": "#/$defs/common_probe"
+        },
+        "terminationGracePeriodSeconds": {
+          "type": "integer"
         },
         "sfu": {
           "type": "object",
@@ -1524,6 +1533,9 @@
             },
             "startupProbe": {
               "$ref": "#/$defs/common_probe"
+            },
+            "terminationGracePeriodSeconds": {
+              "type": "integer"
             }
           },
           "additionalProperties": false
@@ -2277,6 +2289,9 @@
             "integer",
             "null"
           ]
+        },
+        "terminationGracePeriodSeconds": {
+          "type": "integer"
         }
       },
       "additionalProperties": false
@@ -2384,6 +2399,9 @@
             "integer",
             "null"
           ]
+        },
+        "terminationGracePeriodSeconds": {
+          "type": "integer"
         }
       },
       "additionalProperties": false
@@ -2468,6 +2486,9 @@
         },
         "startupProbe": {
           "$ref": "#/$defs/common_probe"
+        },
+        "terminationGracePeriodSeconds": {
+          "type": "integer"
         }
       },
       "additionalProperties": false
@@ -2613,6 +2634,9 @@
         },
         "startupProbe": {
           "$ref": "#/$defs/common_probe"
+        },
+        "terminationGracePeriodSeconds": {
+          "type": "integer"
         },
         "ephemeralStorages": {
           "type": "object",
@@ -2766,6 +2790,9 @@
             "topologySpreadConstraints": {
               "$ref": "#/$defs/common_topologySpreadConstraints"
             },
+            "terminationGracePeriodSeconds": {
+              "type": "integer"
+            },
             "ephemeralStorages": {
               "type": "object",
               "properties": {
@@ -2868,6 +2895,9 @@
             "integer",
             "null"
           ]
+        },
+        "terminationGracePeriodSeconds": {
+          "type": "integer"
         }
       },
       "additionalProperties": false
@@ -3039,6 +3069,9 @@
         "serviceMonitors": {
           "$ref": "#/$defs/common_serviceMonitors"
         },
+        "terminationGracePeriodSeconds": {
+          "type": "integer"
+        },
         "ephemeralStorages": {
           "type": "object",
           "properties": {
@@ -3140,6 +3173,9 @@
         },
         "startupProbe": {
           "$ref": "#/$defs/common_probe"
+        },
+        "terminationGracePeriodSeconds": {
+          "type": "integer"
         },
         "serviceMonitors": {
           "$ref": "#/$defs/common_serviceMonitors"
@@ -3417,6 +3453,9 @@
         },
         "startupProbe": {
           "$ref": "#/$defs/common_probe"
+        },
+        "terminationGracePeriodSeconds": {
+          "type": "integer"
         },
         "ephemeralStorages": {
           "type": "object",

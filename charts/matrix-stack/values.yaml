@@ -478,6 +478,8 @@ initSecrets:
   ##   # nodeTaintsPolicy: Honor/Ignore
   ##   # whenUnsatisfiable: DoNotSchedule/ScheduleAnyway
   topologySpreadConstraints: []
+  ## How many seconds to wait between starting to kill the Pod and when it is forcibly killed if it hasn't stopped itself
+  terminationGracePeriodSeconds: 30
 
 deploymentMarkers:
   enabled: true
@@ -663,6 +665,8 @@ deploymentMarkers:
   ##   # nodeTaintsPolicy: Honor/Ignore
   ##   # whenUnsatisfiable: DoNotSchedule/ScheduleAnyway
   topologySpreadConstraints: []
+  ## How many seconds to wait between starting to kill the Pod and when it is forcibly killed if it hasn't stopped itself
+  terminationGracePeriodSeconds: 30
 
 matrixRTC:
   enabled: true
@@ -1062,6 +1066,8 @@ matrixRTC:
 
     ## Number of seconds after which the probe times out
     timeoutSeconds: 1
+  ## How many seconds to wait between starting to kill the Pod and when it is forcibly killed if it hasn't stopped itself
+  terminationGracePeriodSeconds: 30
 
   sfu:
     enabled: true
@@ -1572,6 +1578,8 @@ matrixRTC:
 
       ## Number of seconds after which the probe times out
       timeoutSeconds: 1
+    ## How many seconds to wait between starting to kill the Pod and when it is forcibly killed if it hasn't stopped itself
+    terminationGracePeriodSeconds: 3600
 
 elementAdmin:
   enabled: true
@@ -1877,6 +1885,8 @@ elementAdmin:
 
     ## Number of seconds after which the probe times out
     timeoutSeconds: 1
+  ## How many seconds to wait between starting to kill the Pod and when it is forcibly killed if it hasn't stopped itself
+  terminationGracePeriodSeconds: 30
   ## Configures sizeLimit (maximum size) and medium for this component's emptyDir volumes.
   ## Each sizeLimit is a Kubernetes quantity string, e.g. 10Mi.
   ## medium is either "Memory" (tmpfs-backed) or "" (node default storage).
@@ -2199,6 +2209,8 @@ elementWeb:
 
     ## Number of seconds after which the probe times out
     timeoutSeconds: 1
+  ## How many seconds to wait between starting to kill the Pod and when it is forcibly killed if it hasn't stopped itself
+  terminationGracePeriodSeconds: 30
   ## Configures sizeLimit (maximum size) and medium for this component's emptyDir volumes.
   ## Each sizeLimit is a Kubernetes quantity string, e.g. 10Mi.
   ## medium is either "Memory" (tmpfs-backed) or "" (node default storage).
@@ -2486,6 +2498,8 @@ haproxy:
 
     ## Number of seconds after which the probe times out
     timeoutSeconds: 1
+  ## How many seconds to wait between starting to kill the Pod and when it is forcibly killed if it hasn't stopped itself
+  terminationGracePeriodSeconds: 30
 
 hookshot:
   enabled: false
@@ -2957,6 +2971,9 @@ hookshot:
     ## Number of seconds after which the probe times out
     timeoutSeconds: 1
 
+  ## How many seconds to wait between starting to kill the Pod and when it is forcibly killed if it hasn't stopped itself
+  terminationGracePeriodSeconds: 30
+
   ## Configures sizeLimit (maximum size) and medium for this component's emptyDir volumes.
   ## Each sizeLimit is a Kubernetes quantity string, e.g. 10Mi.
   ## medium is either "Memory" (tmpfs-backed) or "" (node default storage).
@@ -3392,10 +3409,14 @@ matrixAuthenticationService:
   # Extra initContainers to add to Matrix Authentication Service, as a yaml array
   extraInitContainers: []
 
+
   ## How long, in seconds, each container of this workload waits before stopping when it rolls out
   ## This gives the Service time to update its iptables rules before the pod is killed
   ## Unset this to stop the containers without waiting
   preStopSleepSeconds: 3
+
+  ## How many seconds to wait between starting to kill the Pod and when it is forcibly killed if it hasn't stopped itself
+  terminationGracePeriodSeconds: 30
 
   ## Configuration of the thresholds and frequencies of the livenessProbe
   livenessProbe:
@@ -3670,6 +3691,8 @@ matrixAuthenticationService:
     ##   # nodeTaintsPolicy: Honor/Ignore
     ##   # whenUnsatisfiable: DoNotSchedule/ScheduleAnyway
     topologySpreadConstraints: []
+    ## How many seconds to wait between starting to kill the Pod and when it is forcibly killed if it hasn't stopped itself
+    terminationGracePeriodSeconds: 30
     ## Configures sizeLimit (maximum size) and medium for this component's emptyDir volumes.
     ## Each sizeLimit is a Kubernetes quantity string, e.g. 10Mi.
     ## medium is either "Memory" (tmpfs-backed) or "" (node default storage).
@@ -4151,6 +4174,8 @@ postgres:
 
     ## Number of seconds after which the probe times out
     timeoutSeconds: 1
+  ## How many seconds to wait between starting to kill the Pod and when it is forcibly killed if it hasn't stopped itself
+  terminationGracePeriodSeconds: 60
   ## Configures sizeLimit (maximum size) and medium for this component's emptyDir volumes.
   ## Each sizeLimit is a Kubernetes quantity string, e.g. 10Mi.
   ## medium is either "Memory" (tmpfs-backed) or "" (node default storage).
@@ -4437,6 +4462,8 @@ valkey:
 
     ## Number of seconds after which the probe times out
     timeoutSeconds: 1
+  ## How many seconds to wait between starting to kill the Pod and when it is forcibly killed if it hasn't stopped itself
+  terminationGracePeriodSeconds: 30
 
   valkeyExporter:
     # Details of the image to be used
@@ -6417,6 +6444,8 @@ synapse:
   ## This gives the Service time to update its iptables rules before the pod is killed
   ## Unset this to stop the containers without waiting
   preStopSleepSeconds: 3
+  ## How many seconds to wait between starting to kill the Pod and when it is forcibly killed if it hasn't stopped itself
+  terminationGracePeriodSeconds: 30
   ## Configuration of the thresholds and frequencies of the livenessProbe
   livenessProbe:
     ## How many consecutive failures for the probe to be considered failed
