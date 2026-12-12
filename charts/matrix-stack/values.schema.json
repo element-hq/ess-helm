@@ -2628,9 +2628,25 @@
     },
     "common_persistentVolumeClaim": {
       "type": "object",
+      "not": {
+        "required": [
+          "existingClaim",
+          "existingVolume"
+        ]
+      },
       "properties": {
         "existingClaim": {
           "type": "string"
+        },
+        "existingVolume": {
+          "type": "object",
+          "minProperties": 1,
+          "not": {
+            "required": [
+              "name"
+            ]
+          },
+          "additionalProperties": true
         },
         "size": {
           "type": "string"

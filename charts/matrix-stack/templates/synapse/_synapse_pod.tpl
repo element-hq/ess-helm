@@ -203,9 +203,7 @@ We have an init container to render & merge the config for several reasons:
 {{- end }}
 {{- end }}
 {{- if (include "element-io.synapse.process.responsibleForMedia" (dict "root" $root "context" (dict "processType" $processType "enabledWorkerTypes" (keys $enabledWorkers)))) }}
-    - persistentVolumeClaim:
-        claimName: {{ include "element-io.synapse.pvcName" (dict "root" $root "context" .) }}
-      name: "media"
+    {{- include "element-io.ess-library.storage.volume" (dict "root" $root "context" (dict "storage" $root.Values.synapse.media.storage "volumeName" "media" "defaultClaimName" (printf "%s-synapse-media" $root.Release.Name))) | nindent 4 }}
     - emptyDir: {{- $root.Values.synapse.media.ephemeralStorages.tmp | toYaml | nindent 8 }}
       name: tmp
 {{- else }}

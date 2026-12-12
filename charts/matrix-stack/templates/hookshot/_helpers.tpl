@@ -212,12 +212,3 @@ REDIS_PASSWORD: {{ . | b64enc | quote }}
   servicePortNumber: 7775
 {{- end -}}
 {{- end -}}
-
-{{- define "element-io.hookshot.pvcName" -}}
-{{- $root := .root -}}
-{{- if $root.Values.hookshot.storage.existingClaim -}}
-{{ tpl $root.Values.hookshot.storage.existingClaim $root }}
-{{- else -}}
-{{ $root.Release.Name }}-hookshot
-{{- end -}}
-{{- end }}

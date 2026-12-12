@@ -223,8 +223,6 @@ spec:
         configMap:
           defaultMode: 288
           name: {{ $.Release.Name }}-postgres
-      - name: database
-        persistentVolumeClaim:
-          claimName: {{ $.Release.Name }}-postgres-data
+      {{- include "element-io.ess-library.storage.volume" (dict "root" $ "context" (dict "storage" .storage "volumeName" "database" "defaultClaimName" (printf "%s-postgres-data" $.Release.Name))) | nindent 6 }}
 {{- end }}
 {{- end }}
