@@ -173,7 +173,10 @@ jobs:
       id: compute
       run: |
         echo "image=$(python -c 'from integration.fixtures.playwright import image_reference; print(image_reference())')" | tee -a "$GITHUB_OUTPUT"
-        echo "playwright-version=$(python -c 'from importlib.metadata import version; print(version("playwright"))')" | tee -a "$GITHUB_OUTPUT"
+        # The version of the docker image on mcr.microsoft.com, not the version of the
+        # python package: the docker image sometimes skips a patch release of the python
+        # package. It is never newer than the python package.
+        echo "playwright-version=$(python -c 'from integration.fixtures.playwright import docker_image_version; print(docker_image_version())')" | tee -a "$GITHUB_OUTPUT"
 
     - name: Set up Docker Buildx
       uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069  # v4.4.1

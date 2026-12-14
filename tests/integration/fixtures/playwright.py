@@ -13,9 +13,11 @@ import shutil
 import sys
 import time
 from collections.abc import AsyncIterator
+from functools import cache
 from importlib.metadata import version as package_version
 from pathlib import Path
 from typing import Any
+from urllib.request import urlopen
 
 import pytest
 from pytest_asyncio_cooperative import Lock  # type: ignore[import-untyped]
@@ -41,6 +43,11 @@ except ImportError:
 IMAGE_NAME = "ghcr.io/element-hq/ess-helm/playwright-browser"
 DOCKERFILE = Path(__file__).parent / "files" / "playwright" / "Dockerfile"
 REPO_ROOT = Path(__file__).parent.parent.parent.parent.resolve()
+
+# The tags of the playwright docker images. The python package and the docker image are
+# released separately: the docker image sometimes skips a patch release of the python
+# package.
+DOCKER_IMAGE_TAGS_URL = "https://mcr.microsoft.com/v2/playwright/tags/list"
 
 # The environment variables the tests pass to the browser container. The start script of
 # the image reads them, writes the files it needs, and installs the CA certificate in the
@@ -75,21 +82,44 @@ TRAEFIK_503_RELOAD_INTERVAL_SECONDS = 0.5
 _playwright_lock = Lock()
 
 
+@cache
+def docker_image_version() -> str:
+    """The playwright version of the docker image the browser runs in.
+
+    The python package and the docker image are released separately. The docker image
+    sometimes skips a patch release of the python package. Return the most recent patch
+    version the docker image has for the major.minor version of the installed python
+    package, but never a patch version newer than the one of that package.
+    """
+    major, minor, python_patch = package_version("playwright").split(".")
+    with urlopen(DOCKER_IMAGE_TAGS_URL) as response:
+        tags = json.load(response)["tags"]
+    patch_pattern = re.compile(rf"v{major}\.{minor}\.(?P<patch>\d+)")
+    patches = [int(match["patch"]) for tag in tags if (match := patch_pattern.fullmatch(tag))]
+    patches = [patch for patch in patches if patch <= int(python_patch)]
+    if not patches:
+        message = (
+            f"No playwright docker image for version {major}.{minor}.x up to "
+            f"{major}.{minor}.{python_patch} on mcr.microsoft.com."
+        )
+        raise RuntimeError(message)
+    return f"{major}.{minor}.{max(patches)}"
+
+
 def image_reference() -> str:
     """The name and tag of the docker image the browser runs in.
 
     The tag says exactly what the image is built from:
-    - the playwright version. It sets the base image and the npm package the Dockerfile
-      installs on top of it;
+    - the playwright docker image version (see docker_image_version). It sets the base
+      image and the npm package the Dockerfile installs on top of it;
     - a hash of the Dockerfile directory (the Dockerfile and the start script it copies).
     So any change gives a new tag, and so a new image.
     CI uses this same function to name the image it publishes.
     """
-    playwright_version = package_version("playwright")
     context_hash = hashlib.sha256(
         b"".join(file.read_bytes() for file in sorted(DOCKERFILE.parent.iterdir()) if file.is_file())
     ).hexdigest()[:12]
-    return f"{IMAGE_NAME}:v{playwright_version}-{context_hash}"
+    return f"{IMAGE_NAME}:v{docker_image_version()}-{context_hash}"
 
 
 def _ensure_image() -> str:
@@ -107,7 +137,7 @@ def _ensure_image() -> str:
             targets="playwright-browser",
             set={
                 "*.tags": reference,
-                "*.args.PLAYWRIGHT_VERSION": package_version("playwright"),
+                "*.args.PLAYWRIGHT_VERSION": docker_image_version(),
             },
             load=True,
         )
