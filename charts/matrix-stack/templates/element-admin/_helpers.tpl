@@ -34,6 +34,18 @@ app.kubernetes.io/version: {{ include "element-io.ess-library.labels.makeSafe" .
 env:
 - name: "SERVER_NAME"
   value: {{ (tpl $root.Values.serverName $root) | quote }}
+{{- if $root.Values.synapse.enabled }}
+{{- with include "element-io.ess-library.inboundTrafficHandler.host" (dict "root" $root "context" (dict "component" $root.Values.synapse)) }}
+- name: "SYNAPSE_API_ROOT"
+  value: {{ printf "https://%s/" . | quote }}
+{{- end }}
+{{- end }}
+{{- if $root.Values.matrixAuthenticationService.enabled }}
+{{- with include "element-io.ess-library.inboundTrafficHandler.host" (dict "root" $root "context" (dict "component" $root.Values.matrixAuthenticationService)) }}
+- name: "MAS_API_ROOT"
+  value: {{ printf "https://%s/" . | quote }}
+{{- end }}
+{{- end }}
 {{- else -}}
 env: []
 {{- end -}}
