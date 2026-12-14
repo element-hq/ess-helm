@@ -64,6 +64,7 @@ env:
 
 {{- define "element-io.element-web.nginx-configmap-data" }}
 {{- $root := .root }}
+{{- with required "element-io.element-web.nginx-configmap-data missing context" .context -}}
 default.conf: |
   {{- tpl ($root.Files.Get "configs/element-web/default.conf.tpl") (dict "root" $root "context" .) | nindent 2 }}
 # Customisations that we do at the http rather than the server level
@@ -74,6 +75,7 @@ http_customisations.conf: |
 # the server block iff there's no add_header directives in the location block
 security_headers.conf: |
   {{- ($root.Files.Get "configs/element-web/security_headers.conf") | nindent 2 }}
+{{- end }}
 {{- end }}
 
 {{- define "element-io.element-web.configmap-data" -}}
