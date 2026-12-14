@@ -6,10 +6,17 @@
 import random
 import string
 
+import pyhelm3
 import pytest
 
 from . import DeployableDetails, PropertyType, values_files_to_test
-from .utils import ALL_WORKLOAD_KINDS, iterate_deployables_parts, template_id, template_to_deployable_details
+from .utils import (
+    ALL_WORKLOAD_KINDS,
+    iterate_deployables_parts,
+    iterate_pod_template,
+    template_id,
+    template_to_deployable_details,
+)
 
 
 @pytest.mark.parametrize("values_file", values_files_to_test)
@@ -227,3 +234,108 @@ async def test_pvc_gets_configured_volumeName(values, make_templates, release_na
             assert pvc_spec["volumeName"] == expected_volumeName, (
                 f"{template_id(template)} has an unexpected volumeName"
             )
+
+
+def default_pvc_owners_mounted_by_workloads(templates) -> set[str]:
+    pvc_owners = {
+        template["metadata"]["name"]: template_to_deployable_details(template).name
+        for template in templates
+        if template["kind"] == "PersistentVolumeClaim"
+    }
+    return {
+        pvc_owners[volume["persistentVolumeClaim"]["claimName"]]
+        for pod_template_details in iterate_pod_template(templates)
+        for volume in pod_template_details.pod_template["spec"].get("volumes", [])
+        if "persistentVolumeClaim" in volume
+    }
+
+
+@pytest.mark.parametrize("values_file", values_files_to_test)
+@pytest.mark.asyncio_cooperative
+async def test_existing_claims_mounted_by_workloads(values, make_templates):
+    owners_with_mounted_pvcs = default_pvc_owners_mounted_by_workloads(await make_templates(values))
+
+    iterate_deployables_parts(
+        lambda deployable_details: deployable_details.set_helm_values(
+            values, PropertyType.Storage, {"existingClaim": f"existing-{deployable_details.name}"}
+        ),
+        lambda deployable_details: deployable_details.has_storage,
+    )
+
+    templates = await make_templates(values)
+    for template in templates:
+        assert template["kind"] != "PersistentVolumeClaim", (
+            f"{template_id(template)} was created despite referencing existingClaims for all PVCs"
+        )
+
+    mounted_claims = set()
+    for pod_template_details in iterate_pod_template(templates):
+        for volume in pod_template_details.pod_template["spec"].get("volumes", []):
+            if "persistentVolumeClaim" in volume:
+                mounted_claims.add(volume["persistentVolumeClaim"]["claimName"])
+
+    assert mounted_claims == {f"existing-{owner}" for owner in owners_with_mounted_pvcs}
+
+
+@pytest.mark.parametrize("values_file", values_files_to_test)
+@pytest.mark.asyncio_cooperative
+async def test_existing_volumes_used_instead_of_pvcs(values, make_templates):
+    owners_with_mounted_pvcs = default_pvc_owners_mounted_by_workloads(await make_templates(values))
+
+    size_limits = {}
+
+    def set_existing_volume(deployable_details: DeployableDetails):
+        size_limits[deployable_details.name] = f"{len(size_limits) + 101}Mi"
+        deployable_details.set_helm_values(
+            values,
+            PropertyType.Storage,
+            {"existingVolume": {"emptyDir": {"sizeLimit": size_limits[deployable_details.name]}}},
+        )
+
+    iterate_deployables_parts(set_existing_volume, lambda deployable_details: deployable_details.has_storage)
+
+    templates = await make_templates(values)
+    mounted_size_limits = set()
+    for template in templates:
+        assert template["kind"] != "PersistentVolumeClaim", (
+            f"{template_id(template)} was created despite referencing existingVolumes for all PVCs"
+        )
+    for pod_template_details in iterate_pod_template(templates):
+        for volume in pod_template_details.pod_template["spec"].get("volumes", []):
+            assert "persistentVolumeClaim" not in volume, (
+                f"{pod_template_details.manifest_id} mounts a PersistentVolumeClaim despite existingVolumes for all"
+            )
+            if volume.get("emptyDir", {}).get("sizeLimit") in size_limits.values():
+                mounted_size_limits.add(volume["emptyDir"]["sizeLimit"])
+
+    assert mounted_size_limits == {size_limits[owner] for owner in owners_with_mounted_pvcs}
+
+
+@pytest.mark.parametrize("values_file", values_files_to_test)
+@pytest.mark.asyncio_cooperative
+async def test_existing_claim_and_existing_volume_cannot_both_be_set(values, make_templates):
+    iterate_deployables_parts(
+        lambda deployable_details: deployable_details.set_helm_values(
+            values,
+            PropertyType.Storage,
+            {"existingClaim": "something", "existingVolume": {"emptyDir": {}}},
+        ),
+        lambda deployable_details: deployable_details.has_storage,
+    )
+
+    with pytest.raises(pyhelm3.errors.Error, match="'not' failed"):
+        await make_templates(values)
+
+
+@pytest.mark.parametrize("values_file", values_files_to_test)
+@pytest.mark.asyncio_cooperative
+async def test_existing_volume_cannot_set_its_name(values, make_templates):
+    iterate_deployables_parts(
+        lambda deployable_details: deployable_details.set_helm_values(
+            values, PropertyType.Storage, {"existingVolume": {"name": "something", "emptyDir": {}}}
+        ),
+        lambda deployable_details: deployable_details.has_storage,
+    )
+
+    with pytest.raises(pyhelm3.errors.Error, match="'not' failed"):
+        await make_templates(values)

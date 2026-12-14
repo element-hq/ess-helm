@@ -2684,8 +2684,13 @@ hookshot:
     ## Name of an existing PersistentVolumeClaim in this namespace that should be used
     # existingClaim:
 
+    ## A Pod volume source to use instead of a PersistentVolumeClaim, e.g. emptyDir: {sizeLimit: 1Gi}
+    ## Accepts anything a Pod's spec.volumes entry does, except name.
+    ## Cannot be combined with existingClaim
+    # existingVolume: {}
+
     ## The size of a PersistentVolumeClaim to be constructed
-    ## Ignored if existingClaim is provided
+    ## Ignored if existingClaim or existingVolume is provided
     size: 10Gi
 
     ## The PersistentVolumeClaim PV selector
@@ -2697,12 +2702,12 @@ hookshot:
     ## The StorageClass to be used by the constructed PersistentVolumeClaim.
     ## The top-level storage.storageClassName value is used, if not provided (or the cluster default if neither are provided).
     ## If changed after initial usage the PersistentVolumeClaim could be recreated causing data-loss.
-    ## Ignored if existingClaim is provided
+    ## Ignored if existingClaim or existingVolume is provided
     # storageClassName:
 
     ## Whether to instruct Helm to keep or delete the constructed PersistentVolumeClaim when uninstalling the chart
     ## The top-level storage.resourcePolicy value is used, if not provided.
-    ## Ignored if existingClaim is provided.
+    ## Ignored if existingClaim or existingVolume is provided.
     # resourcePolicy: keep
 
   ## Kubernetes resources to allocate to each instance.
@@ -3898,8 +3903,13 @@ postgres:
     ## Name of an existing PersistentVolumeClaim in this namespace that should be used
     # existingClaim:
 
+    ## A Pod volume source to use instead of a PersistentVolumeClaim, e.g. emptyDir: {sizeLimit: 1Gi}
+    ## Accepts anything a Pod's spec.volumes entry does, except name.
+    ## Cannot be combined with existingClaim
+    # existingVolume: {}
+
     ## The size of a PersistentVolumeClaim to be constructed
-    ## Ignored if existingClaim is provided
+    ## Ignored if existingClaim or existingVolume is provided
     size: 10Gi
 
     ## The PersistentVolumeClaim PV selector
@@ -3911,12 +3921,12 @@ postgres:
     ## The StorageClass to be used by the constructed PersistentVolumeClaim.
     ## The top-level storage.storageClassName value is used, if not provided (or the cluster default if neither are provided).
     ## If changed after initial usage the PersistentVolumeClaim could be recreated causing data-loss.
-    ## Ignored if existingClaim is provided
+    ## Ignored if existingClaim or existingVolume is provided
     # storageClassName:
 
     ## Whether to instruct Helm to keep or delete the constructed PersistentVolumeClaim when uninstalling the chart
     ## The top-level storage.resourcePolicy value is used, if not provided.
-    ## Ignored if existingClaim is provided.
+    ## Ignored if existingClaim or existingVolume is provided.
     # resourcePolicy: keep
   # Details of the image to be used
   image:
@@ -4672,8 +4682,13 @@ synapse:
       ## Name of an existing PersistentVolumeClaim in this namespace that should be used
       # existingClaim:
 
+      ## A Pod volume source to use instead of a PersistentVolumeClaim, e.g. emptyDir: {sizeLimit: 1Gi}
+      ## Accepts anything a Pod's spec.volumes entry does, except name.
+      ## Cannot be combined with existingClaim
+      # existingVolume: {}
+
       ## The size of a PersistentVolumeClaim to be constructed
-      ## Ignored if existingClaim is provided
+      ## Ignored if existingClaim or existingVolume is provided
       size: 10Gi
 
       ## The PersistentVolumeClaim PV selector
@@ -4685,12 +4700,12 @@ synapse:
       ## The StorageClass to be used by the constructed PersistentVolumeClaim.
       ## The top-level storage.storageClassName value is used, if not provided (or the cluster default if neither are provided).
       ## If changed after initial usage the PersistentVolumeClaim could be recreated causing data-loss.
-      ## Ignored if existingClaim is provided
+      ## Ignored if existingClaim or existingVolume is provided
       # storageClassName:
 
       ## Whether to instruct Helm to keep or delete the constructed PersistentVolumeClaim when uninstalling the chart
       ## The top-level storage.resourcePolicy value is used, if not provided.
-      ## Ignored if existingClaim is provided.
+      ## Ignored if existingClaim or existingVolume is provided.
       # resourcePolicy: keep
     ## Configures sizeLimit (maximum size) and medium for this component's emptyDir volumes.
     ## Each sizeLimit is a Kubernetes quantity string, e.g. 10Mi.

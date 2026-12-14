@@ -96,17 +96,6 @@ k8s.element.io/synapse-instance: {{ $root.Release.Name }}-synapse
 {{ $enabledWorkers | toJson }}
 {{- end }}
 
-{{- define "element-io.synapse.pvcName" -}}
-{{- $root := .root -}}
-{{- with required "element-io.synapse.pvcName missing context" .context -}}
-{{- if $root.Values.synapse.media.storage.existingClaim -}}
-{{ tpl $root.Values.synapse.media.storage.existingClaim $root }}
-{{- else -}}
-{{ $root.Release.Name }}-synapse-media
-{{- end -}}
-{{- end }}
-{{- end }}
-
 {{- define "element-io.synapse-python.overrideEnv" }}
 {{- $root := .root -}}
 {{- with required "element-io.synapse-python.overrideEnv missing context" .context -}}

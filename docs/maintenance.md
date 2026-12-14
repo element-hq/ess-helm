@@ -90,6 +90,7 @@ This is to prevent data loss.
 This behaviour can be changed by setting `postgres.storage.resourcePolicy: delete` rather than `keep`.
 
 Alternatively, an existing `PersistentVolumeClaim` that is not managed by the chart, can be used by specifying `postgres.storage.existingClaim`.
+Any other Pod volume source can be used instead by specifying it in `postgres.storage.existingVolume`.
 
 Finally, the recommended approach is to use a Postgres instance that is not managed by the chart.
 This can be done by setting `postgres.enabled: false` and configuring Synapse and Matrix Authentication Service with details of these Postgres instance(s).
@@ -102,6 +103,22 @@ This is to prevent data loss.
 This behaviour can be changed by setting `synapse.media.storage.resourcePolicy: delete` rather than `keep`.
 
 Alternatively, an existing `PersistentVolumeClaim`, that is not managed by the chart, can be used by specifying `synapse.media.storage.existingClaim`.
+
+Any other Pod volume source can be used instead by specifying it in `synapse.media.storage.existingVolume`.
+For example, if a media storage provider such as [synapse-s3-storage-provider](https://github.com/matrix-org/synapse-s3-storage-provider) keeps the media and the local media store is only a cache, an `emptyDir` is enough:
+
+```yaml
+synapse:
+  media:
+    storage:
+      existingVolume:
+        emptyDir:
+          sizeLimit: 1Gi
+```
+
+The media in an `emptyDir` is lost whenever the Pod is recreated, so the storage provider should store media synchronously (`store_synchronous: true`), otherwise media that has not been uploaded yet is lost.
+Synapse does not remove media from its local media store by default, and the Pod is evicted once the `emptyDir` grows beyond its `sizeLimit`.
+Either clean the local media store up regularly (e.g. with the [`s3_media_upload` script](https://github.com/matrix-org/synapse-s3-storage-provider#regular-cleanup-job)) or size the limit for the media uploaded between Pod restarts.
 
 ### Generated Secrets
 

@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 {{- with $.Values.hookshot -}}
 {{- if .enabled -}}
-{{- if and (not .storage.existingClaim) .enableEncryption }}
+{{- if and (include "element-io.ess-library.storage.constructPvc" (dict "root" $ "context" .storage)) .enableEncryption }}
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:

@@ -138,9 +138,7 @@ spec:
       - {{- (tpl (. | toYaml) $) | nindent 8 }}
 {{- end }}
 {{- if .enableEncryption }}
-      - name: storage
-        persistentVolumeClaim:
-          claimName: {{ include "element-io.hookshot.pvcName" (dict "root" $) }}
+      {{- include "element-io.ess-library.storage.volume" (dict "root" $ "context" (dict "storage" .storage "volumeName" "storage" "defaultClaimName" (printf "%s-hookshot" $.Release.Name))) | nindent 6 }}
 {{- end }}
       - emptyDir: {{- $.Values.hookshot.ephemeralStorages.tmp | toYaml | nindent 10 }}
         name: tmp

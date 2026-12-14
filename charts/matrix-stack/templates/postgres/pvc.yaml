@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 {{- with $.Values.postgres -}}
 {{- if (include "element-io.postgres.enabled" (dict "root" $)) }}
-{{- if not .storage.existingClaim }}
+{{- if (include "element-io.ess-library.storage.constructPvc" (dict "root" $ "context" .storage)) }}
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
