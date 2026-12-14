@@ -44,8 +44,6 @@ for values_file in "$values_file_root"/$values_file_prefix-values.yaml "$user_va
   yq_command+=" style=\"double\""
   # Sort keys for diff stability if we reorder the fragments
   yq_command+=" | sort_keys(..)"
-  # Remove any fields with null values so we have a way of removing things
-  yq_command+=" | del(... | select(. == null))"
   # We could remove enabled: true for all default enabled components by setting enabled: null in their minimal values file,
   yq_command+=" | del(.deploymentMarkers.enabled | select(.))"
   yq_command+=" | del(.matrixRTC.enabled | select(.))"

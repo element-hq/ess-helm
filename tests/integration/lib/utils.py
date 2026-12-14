@@ -76,6 +76,30 @@ async def aiohttp_client(ssl_context: SSLContext) -> AsyncGenerator[RetryClient]
         yield client
 
 
+@asynccontextmanager
+async def aiohttp_get_response(url: str, headers: dict, ssl_context: SSLContext):
+    """Do an async HTTP GET against a url, retry exponentially on 429s. Returns the whole response
+    Args:
+        url (str): The URL to hit
+        headers (dict): Any headers to add
+        ssl_context (SSLContext): The SSL Context with test CA loaded
+
+    Returns:
+        ClientResponse: The response as string
+    """
+    host = urlparse(url).hostname
+
+    if not host:
+        raise ValueError(f"{url} does not have a hostname")
+
+    async with aiohttp_client(ssl_context) as client:
+        yield await client.get(
+            url.replace(host, "127.0.0.1", 1),
+            headers=headers | {"Host": host},
+            server_hostname=host,
+        )
+
+
 async def aiohttp_get_json(url: str, headers: dict, ssl_context: SSLContext) -> Any:
     """Do an async HTTP GET against a url, retry exponentially on 429s. It expects a JSON response.
 
@@ -87,18 +111,7 @@ async def aiohttp_get_json(url: str, headers: dict, ssl_context: SSLContext) -> 
     Returns:
         Any: the Json dict response
     """
-    host = urlparse(url).hostname
-    if not host:
-        raise ValueError(f"{url} does not have a hostname")
-
-    async with (
-        aiohttp_client(ssl_context) as client,
-        client.get(
-            url.replace(host, "127.0.0.1"),
-            headers=headers | {"Host": host},
-            server_hostname=host,
-        ) as response,
-    ):
+    async with aiohttp_get_response(url, headers, ssl_context) as response:
         return await response.json()
 
 
@@ -173,7 +186,7 @@ def merge(a: dict, b: dict, path=None):
         if key in a:
             if isinstance(a[key], dict) and isinstance(b[key], dict):
                 merge(a[key], b[key], path + [str(key)])
-            elif type(a[key]) is not type(b[key]):
+            elif type(a[key]) is not type(b[key]) and b[key] is not None:
                 raise Exception("Conflict at " + ".".join(path + [str(key)]))
             else:
                 a[key] = b[key]

@@ -1,5 +1,5 @@
 # Copyright 2025 New Vector Ltd
-# Copyright 2025 Element Creations Ltd
+# Copyright 2025-2026 Element Creations Ltd
 #
 # SPDX-License-Identifier: AGPL-3.0-only
 
@@ -28,3 +28,9 @@ elementWeb:
           "some_value": "https://test.{{ $.Values.serverName }}"
         }
       }
+
+  headers:
+    # Remove the default
+    "Content-Security-Policy": null
+    # Update the default
+    "X-Frame-Options": "DENY"
