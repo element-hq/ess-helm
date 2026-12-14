@@ -31,6 +31,11 @@ elementWeb:
       }
   annotations:
     has-no-service-monitor: "true"
+  headers:
+    # Remove the default
+    "Content-Security-Policy": null
+    # Update the default
+    "X-Frame-Options": "DENY"
   ingress:
     host: element.{{ $.Values.serverName }}
     tlsSecret: "{{ $.Release.Name }}-element-web-tls"

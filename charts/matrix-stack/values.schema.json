@@ -2308,6 +2308,12 @@
             "type": "string"
           }
         },
+        "headers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
         "replicas": {
           "minimum": 0,
           "type": "integer"

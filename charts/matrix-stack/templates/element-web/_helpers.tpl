@@ -74,7 +74,7 @@ http_customisations.conf: |
 # https://nginx.org/en/docs/http/ngx_http_headers_module.html#add_header as they are only inherited from
 # the server block iff there's no add_header directives in the location block
 security_headers.conf: |
-  {{- ($root.Files.Get "configs/element-web/security_headers.conf") | nindent 2 }}
+  {{- tpl ($root.Files.Get "configs/element-web/security_headers.conf.tpl") (dict "root" $root "context" .) | nindent 2 }}
 {{- end }}
 {{- end }}
 
