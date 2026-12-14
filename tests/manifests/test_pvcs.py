@@ -262,8 +262,14 @@ async def test_existing_claims_mounted_by_workloads(values, make_templates):
         lambda deployable_details: deployable_details.has_storage,
     )
 
+    templates = await make_templates(values)
+    for template in templates:
+        assert template["kind"] != "PersistentVolumeClaim", (
+            f"{template_id(template)} was created despite referencing existingClaims for all PVCs"
+        )
+
     mounted_claims = set()
-    for pod_template_details in iterate_pod_template(await make_templates(values)):
+    for pod_template_details in iterate_pod_template(templates):
         for volume in pod_template_details.pod_template["spec"].get("volumes", []):
             if "persistentVolumeClaim" in volume:
                 mounted_claims.add(volume["persistentVolumeClaim"]["claimName"])
