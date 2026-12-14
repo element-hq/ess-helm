@@ -44,6 +44,7 @@ class PropertyType(Enum):
     ServiceAccount = "serviceAccount"
     ServiceMonitor = "serviceMonitors"
     Storage = "storage"
+    TerminationGracePeriodSeconds = "terminationGracePeriodSeconds"
     Tolerations = "tolerations"
     TopologySpreadConstraints = "topologySpreadConstraints"
     Volumes = "extraVolumes"
@@ -282,6 +283,7 @@ class SidecarDetails(DeployableDetails):
             PropertyType.RuntimeClassName: ValuesFilePath.not_supported(),
             PropertyType.SchedulerName: ValuesFilePath.not_supported(),
             PropertyType.ServiceAccount: ValuesFilePath.not_supported(),
+            PropertyType.TerminationGracePeriodSeconds: ValuesFilePath.not_supported(),
             PropertyType.Tolerations: ValuesFilePath.not_supported(),
             PropertyType.TopologySpreadConstraints: ValuesFilePath.not_supported(),
             PropertyType.Volumes: ValuesFilePath.not_supported(),
@@ -422,6 +424,9 @@ def make_synapse_worker_sub_component(worker_name: str, worker_type: str) -> Sub
         PropertyType.SchedulerName: ValuesFilePath.read_elsewhere("synapse", "schedulerName"),
         PropertyType.ServiceAccount: ValuesFilePath.read_elsewhere("synapse", "serviceAccount"),
         PropertyType.ServiceMonitor: ValuesFilePath.read_elsewhere("synapse", "serviceMonitor"),
+        PropertyType.TerminationGracePeriodSeconds: ValuesFilePath.read_elsewhere(
+            "synapse", "terminationGracePeriodSeconds"
+        ),
         PropertyType.Tolerations: ValuesFilePath.read_elsewhere("synapse", "tolerations"),
         PropertyType.TopologySpreadConstraints: ValuesFilePath.read_elsewhere("synapse", "topologySpreadConstraints"),
         PropertyType.Volumes: ValuesFilePath.read_elsewhere("synapse", "extraVolumes"),
@@ -786,6 +791,9 @@ all_components_details = [
                     PropertyType.ServiceMonitor: ValuesFilePath.read_elsewhere("synapse", "serviceMonitor"),
                     # Job so no startupProbe
                     PropertyType.StartupProbe: ValuesFilePath.not_supported(),
+                    PropertyType.TerminationGracePeriodSeconds: ValuesFilePath.read_elsewhere(
+                        "synapse", "terminationGracePeriodSeconds"
+                    ),
                     PropertyType.Tolerations: ValuesFilePath.read_elsewhere("synapse", "tolerations"),
                     PropertyType.TopologySpreadConstraints: ValuesFilePath.read_elsewhere(
                         "synapse", "topologySpreadConstraints"

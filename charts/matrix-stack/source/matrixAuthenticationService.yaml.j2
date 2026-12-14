@@ -49,7 +49,8 @@ privateKeys: {}
 {{ sub_schema_values.extraVolumes("Matrix Authentication Service") }}
 {{ sub_schema_values.extraVolumeMounts("Matrix Authentication Service") }}
 {{ sub_schema_values.extraInitContainers("Matrix Authentication Service") }}
-{{- sub_schema_values.preStopSleepSeconds() }}
+{{ sub_schema_values.preStopSleepSeconds() }}
+{{ sub_schema_values.terminationGracePeriodSeconds() }}
 {{ sub_schema_values.probe("liveness") }}
 {{ sub_schema_values.probe("readiness") }}
 {{ sub_schema_values.probe("startup", failureThreshold=4) }}
@@ -89,6 +90,7 @@ syn2mas:
   {{- sub_schema_values.extraInitContainers("Syn2Mas") | indent(2) -}}
   {{- sub_schema_values.tolerations() | indent(2) }}
   {{- sub_schema_values.topologySpreadConstraints() | indent(2) }}
+  {{- sub_schema_values.terminationGracePeriodSeconds() | indent(2) }}
 
   {{- sub_schema_values.ephemeralStorages([("tmpMasCli", "temporary mas-cli copy (/tmp-mas-cli)", "100Mi", "Memory")]) | indent(2) }}
 

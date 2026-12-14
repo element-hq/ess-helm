@@ -124,6 +124,9 @@
     "startupProbe": {
       "$ref": "file://common/probe.json"
     },
+    "terminationGracePeriodSeconds": {
+      "type": "integer"
+    },
     "sfu": {
       "type": "object",
       "if": {
@@ -300,6 +303,9 @@
         },
         "startupProbe": {
           "$ref": "file://common/probe.json"
+        },
+        "terminationGracePeriodSeconds": {
+          "type": "integer"
         }
       }
     }
