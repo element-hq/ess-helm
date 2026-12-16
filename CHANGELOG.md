@@ -7,6 +7,60 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 <!-- towncrier release notes start -->
 
+# ESS Community Helm Chart 26.12.3 (2026-12-16)
+
+## Added
+
+- Allow any Pod volume source, such as an `emptyDir`, to be used instead of a `PersistentVolumeClaim` with `existingVolume` in `synapse.media.storage`, `hookshot.storage` and `postgres.storage`. (#1831)
+- Add support for configuring `terminationGracePeriodSeconds` for all workloads. (#1886)
+
+## Changed
+
+- Upgrade Element Web to v1.12.37.
+
+  Highlights:
+  - Add EXIF sanitisers for GIF, bitmap, WEBP & WAV files
+  - Add `knock_restricted` join rule support
+
+  Full Changelogs:
+  - [v1.12.37](https://github.com/element-hq/element-web/releases/tag/v1.12.37)
+
+  (#1871)
+- Change the `terminationGracePeriodSeconds` to 1 hour for the MatrixRTC SFU.
+
+  This gives it time for ongoing calls to finish before forcibly terminating the `Pod`. (#1886)
+- Upgrade Valkey Exporter to v1.100.0.
+
+  Full Changelogs:
+  - [v1.100.0](https://github.com/oliver006/redis_exporter/releases/tag/v1.100.0)
+
+  (#1889)
+- Make it possible to configure the headers returned by Element Web. (#1891)
+- Upgrade Element Admin to v0.1.22.
+
+  Highlights:
+  - Allow configuring the Synapse and Matrix Authentication Service API roots statically, with the `SYNAPSE_API_ROOT` and `MAS_API_ROOT` environment variables
+  - Add a locked down mode, turned on with the `LOCKED_DOWN=true` environment variable, which stops the app from loading resources from arbitrary servers and restricts its Content-Security-Policy
+  - Show the problems of an invalid injected configuration on an error page
+
+  Full Changelogs:
+  - [v0.1.22](https://github.com/element-hq/element-admin/releases/tag/v0.1.22)
+
+  Element Admin is now given the addresses of Synapse and Matrix Authentication Service when they are deployed by the chart, instead of discovering them.
+
+  (#1892)
+
+## Fixed
+
+- Fix Postgres not using the `PersistentVolumeClaim` configured with `postgres.storage.existingClaim`.
+
+  Previously `<release>-postgres-data` was always mounted, so if `postgres.storage.existingClaim` is set, check which `PersistentVolumeClaim` holds the database before upgrading. (#1831)
+
+## Internal
+
+- CI: Use the most recent playwright docker image matching the python package version, as they can sometimes be out of sync. (#1890)
+
+
 # ESS Community Helm Chart 26.12.2 (2026-12-10)
 
 ## Removed / Breaking Changes
