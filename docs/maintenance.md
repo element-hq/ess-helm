@@ -45,27 +45,28 @@ kubectl scale deploy -l "app.kubernetes.io/component=matrix-authentication" -n e
 
 ### Restore
 
-1. Recreate the namespace and the backed-up secret in step 3: 
+1. Recreate the namespace and restore the backed-up Secret (`secrets.yaml`) and deployment markers ConfigMap (`configmaps.yaml`).
 ```sh
 kubectl create ns ess
 kubectl -n ess apply -f secrets.yaml
 kubectl -n ess apply -f configmaps.yaml
 ```
-2. Redeploy the chart using the values backed-up in step 2.
+2. Redeploy the chart using your backed-up Helm values files.
 3. Stop Synapse and Matrix Authentication Service workloads:
 ```sh
 kubectl scale sts -l "app.kubernetes.io/component=matrix-server" -n ess --replicas=0
 kubectl scale deploy -l "app.kubernetes.io/component=matrix-authentication" -n ess --replicas=0
 ```
-4. Restore the postgres dump. If you are using the provided Postgres database, this can be achieved using the following commands:
+4. If you use the provided Postgres database, run these commands from the directory containing `dump.sql`.
+Your local shell opens the dump and `kubectl exec -i` streams it to `psql` through standard input.
+The dump does not need to fit in the pod's memory-backed `/tmp` volume, which defaults to `10Mi`.
 ```sh
 # Drop newly created databases and roles
 kubectl exec -n ess sts/ess-postgres -- psql -U postgres -c 'DROP DATABASE matrixauthenticationservice'
 kubectl exec -n ess sts/ess-postgres -- psql -U postgres -c 'DROP DATABASE synapse'
 kubectl exec -n ess sts/ess-postgres -- psql -U postgres -c 'DROP ROLE synapse_user'
 kubectl exec -n ess sts/ess-postgres -- psql -U postgres -c 'DROP ROLE matrixauthenticationservice_user'
-kubectl cp dump.sql ess-postgres-0:/tmp -n ess
-kubectl exec -n ess sts/ess-postgres -- bash -c "psql -U postgres -d postgres < /tmp/dump.sql"
+kubectl exec -i -n ess sts/ess-postgres -- psql -U postgres -d postgres < dump.sql
 kubectl exec -n ess sts/ess-postgres -- psql -U postgres -d synapse -c 'TRUNCATE e2e_one_time_keys_json'
 ```
 Adjust to your own kubernetes namespace and release name if required.
