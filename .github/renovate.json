@@ -3,6 +3,11 @@
   "dependencyDashboard": {
     "enabled": true
   },
+  "timezone": "Europe/London",
+  "schedule": [
+    "after 10pm",
+    "before 6am"
+  ],
   "lockFileMaintenance": {
     "enabled": true
   },
@@ -24,6 +29,29 @@
     }
   ],
   "packageRules": [
+    {
+      "description": "Group golang.org Go module updates into a single PR, outside working hours to avoid clogging CI.",
+      "matchManagers": [
+        "gomod"
+      ],
+      "matchPackageNames": [
+        "golang.org/**"
+      ],
+      "groupName": "golang.org",
+      "minimumReleaseAge": "4 hours"
+    },
+    {
+      "description": "Group k8s.io Go module updates into a single PR, outside working hours to avoid clogging CI.",
+      "matchManagers": [
+        "gomod"
+      ],
+      "matchPackageNames": [
+        "k8s.io/**",
+        "sigs.k8s.io/**"
+      ],
+      "groupName": "k8s.io",
+      "minimumReleaseAge": "4 hours"
+    },
     {
       "description": "Update the Go version of matrix-tools in lockstep with the go directive in matrix-tools/go.mod, in a single PR.",
       "matchFileNames": [
