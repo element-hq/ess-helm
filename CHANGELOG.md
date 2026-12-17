@@ -7,6 +7,49 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 <!-- towncrier release notes start -->
 
+# ESS Community Helm Chart 26.12.4 (2026-12-17)
+
+## Security
+
+- Fixes a number of vulnerabilities across server and client components, the highest severity of which is Critical. (#1903)
+
+## Changed
+
+- Upgrade Matrix Authentication Service to v1.31.1.
+
+  Full Changelogs:
+  - [v1.31.1](https://github.com/element-hq/matrix-authentication-service/releases/tag/v1.31.1)
+
+  (#1903)
+- Upgrade Synapse to v1.167.1.
+
+  Full Changelogs:
+  - [v1.167.1](https://github.com/element-hq/synapse/blob/release-v1.167/CHANGES.md)
+
+  (#1903)
+- Upgrade Element Web to v1.12.38.
+
+  Full Changelogs:
+  - [v1.12.38](https://github.com/element-hq/element-web/releases/tag/v1.12.38)
+
+  (#1903)
+- Upgrade Hookshot to v7.7.0.
+
+  Full Changelogs:
+  - [v7.7.0](https://github.com/matrix-org/matrix-hookshot/releases/tag/7.7.0)
+
+  (#1903)
+
+## Documentation
+
+- Update the Postgres restore instructions to stream the backup directly into `psql` so large dumps no longer need to fit in the pod's `/tmp` volume. (#1893)
+
+## Internal
+
+- Renovate: Group go updates and create PRs out of working hours to avoid to clog-up CI. (#1899)
+- matrix-tools: Bump golang to 1.27. (#1901)
+
+
 # ESS Community Helm Chart 26.12.3 (2026-12-16)
 
 ## Added
