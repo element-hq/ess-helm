@@ -67,7 +67,7 @@
         "go",
         "golang"
       ],
-      "allowedVersions": "/^1\\.26\\./",
+      "allowedVersions": "/^1\\.27\\./",
       "minimumReleaseAge": "4 hours",
       "groupName": "golang",
       "rangeStrategy": "bump"
