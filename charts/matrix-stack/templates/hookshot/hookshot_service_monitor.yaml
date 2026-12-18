@@ -20,8 +20,15 @@ spec:
   endpoints:
   - interval: 30s
     port: metrics
-  {{- with .serviceMonitors.relabelings }}
     relabelings:
+    - targetLabel: instance
+      action: replace
+{{- with include "element-io.ess-library.inboundTrafficHandler.host" (dict "root" $ "context" (dict "component" .)) }}
+      replacement: {{ . }}
+{{- else }}
+      replacement: {{ include "element-io.ess-library.inboundTrafficHandler.host" (dict "root" $ "context" (dict "component" $.Values.synapse)) }}
+{{- end }}
+  {{- with .serviceMonitors.relabelings }}
     {{- toYaml . | nindent 4 }}
   {{- end }}
   {{- with .serviceMonitors.metricRelabelings }}
