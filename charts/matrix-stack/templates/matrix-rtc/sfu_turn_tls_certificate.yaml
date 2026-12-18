@@ -9,7 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 {{- if .enabled -}}
 {{- with .sfu -}}
 {{- if $.Capabilities.APIVersions.Has "cert-manager.io/v1/Certificate" }}
-{{- if and .enabled .exposedServices.turnTLS.enabled (not .tlsSecret) $.Values.certManager -}}
+{{- if and .enabled .exposedServices.turnTLS.enabled (not .exposedServices.turnTLS.tlsSecret) $.Values.certManager -}}
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
@@ -20,6 +20,11 @@ metadata:
 spec:
   commonName: {{ tpl .exposedServices.turnTLS.domain $ }}
   secretName: "{{ $.Release.Name }}-turn-tls-certmanager-tls"
+  {{- with .exposedServices.turnTLS.privateKey }}
+  privateKey:
+    algorithm: {{ .algorithm }}
+    size: {{ .size }}
+  {{- end }}
   dnsNames:
   - {{ tpl .exposedServices.turnTLS.domain $ }}
   issuerRef:

@@ -102,7 +102,7 @@ sfu:
     {{- sub_schema_values.exposedServicePort('rtcTcp', 30001, 'NodePort', nodePortTemplate="{{ .context.port }}") | indent(4) }}
     {{- sub_schema_values.exposedServicePort('rtcMuxedUdp', 30002, 'NodePort', nodePortTemplate="{{ .context.port }}") | indent(4) }}
     {{- sub_schema_values.exposedServicePortRange('rtcUdp', 31000, 32000, 'NodePort', nodePortTemplate="{{ .context.port }}") | indent(4) }}
-    {{- sub_schema_values.exposedServicePort('turnTLS', 30003, 'NodePort', defaultEnabled=False, tlsSecret=True, nodePortTemplate="{{ .context.port }}") | indent(4) }}
+    {{- sub_schema_values.exposedServicePort('turnTLS', 30003, 'NodePort', defaultEnabled=False, tlsSecret=True, privateKey=True, nodePortTemplate="{{ .context.port }}") | indent(4) }}
     {{- sub_schema_values.exposedServicePort('turn', 30004, 'NodePort', defaultEnabled=False, nodePortTemplate="{{ .context.port }}") | indent(4) }}
 
 
