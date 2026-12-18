@@ -4367,6 +4367,36 @@ valkey:
     ## A list of groups applied to the first process run in each container, in addition to the container's primary GID.
     ## If unspecified, no groups will be added to any container.
     supplementalGroups: []
+  ## Configures the PersistentVolumeClaim to be used for storage
+  storage:
+    ## Name of an existing PersistentVolumeClaim in this namespace that should be used
+    # existingClaim:
+
+    ## A Pod volume source to use instead of a PersistentVolumeClaim, e.g. emptyDir: {sizeLimit: 1Gi}
+    ## Accepts anything a Pod's spec.volumes entry does, except name.
+    ## Cannot be combined with existingClaim
+    # existingVolume: {}
+
+    ## The size of a PersistentVolumeClaim to be constructed
+    ## Ignored if existingClaim or existingVolume is provided
+    size: 1Gi
+
+    ## The PersistentVolumeClaim PV selector
+    # selector: {}
+
+    ## The PersistentVolumeClaim PV name
+    # volumeName:
+
+    ## The StorageClass to be used by the constructed PersistentVolumeClaim.
+    ## The top-level storage.storageClassName value is used, if not provided (or the cluster default if neither are provided).
+    ## If changed after initial usage the PersistentVolumeClaim could be recreated causing data-loss.
+    ## Ignored if existingClaim or existingVolume is provided
+    # storageClassName:
+
+    ## Whether to instruct Helm to keep or delete the constructed PersistentVolumeClaim when uninstalling the chart
+    ## The top-level storage.resourcePolicy value is used, if not provided.
+    ## Ignored if existingClaim or existingVolume is provided.
+    # resourcePolicy: keep
   ## Kubernetes resources to allocate to each instance.
   resources:
     ## Requests describes the minimum amount of compute resources required. More info: https://kubernetes.io/docs/concepts/configuration/manage-compute-resources-container/

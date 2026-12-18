@@ -383,7 +383,7 @@ extraObjects: {}
 {%- endif %}
 {%- endmacro %}
 
-{% macro persistentVolumeClaim(key, global=false) %}
+{% macro persistentVolumeClaim(key, size='10Gi', global=false) %}
 ## Configures the {{ 'defaults for all constructed PersistentVolumeClaims' if global else 'PersistentVolumeClaim to be used for storage' }}
 {{ key }}:
 {%- if not global %}
@@ -397,7 +397,7 @@ extraObjects: {}
 
   ## The size of a PersistentVolumeClaim to be constructed
   ## Ignored if existingClaim or existingVolume is provided
-  size: 10Gi
+  size: {{ size }}
 
   ## The PersistentVolumeClaim PV selector
   # selector: {}
