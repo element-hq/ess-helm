@@ -1272,6 +1272,11 @@ matrixRTC:
         # When false, TLS termination is handled by an external load balancer or proxy
         tlsTerminationOnPod: true
 
+        privateKey:
+          # Private key algorithm, one of RSA, ECDSA or Ed25519
+          algorithm: RSA
+          # Private key bit size
+          size: 3072
       turn:
         enabled: false
         # Annotations to be added to this service
