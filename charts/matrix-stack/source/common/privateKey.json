@@ -1,0 +1,25 @@
+{
+  "type": "object",
+  "properties": {
+    "algorithm": {
+      "type": "string",
+      "enum": [
+        "RSA",
+        "ECDSA",
+        "Ed25519"
+      ]
+    },
+    "size": {
+      "type": "integer",
+      "enum": [
+        256,
+        384,
+        521,
+        2048,
+        3072,
+        4096,
+        8192
+      ]
+    }
+  }
+}

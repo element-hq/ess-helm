@@ -47,6 +47,9 @@
     "domain": {
       "type": "string"
     },
+    "privateKey": {
+      "$ref": "file://common/privateKey.json"
+    },
     "tlsSecret": {
       "type": "string"
     },
