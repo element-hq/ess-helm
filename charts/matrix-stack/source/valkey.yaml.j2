@@ -26,6 +26,7 @@ replicas: 1
 {{- sub_schema_values.runtimeClassName() }}
 {{- sub_schema_values.affinity() }}
 {{- sub_schema_values.podSecurityContext(user_id='10002', group_id='10002') }}
+{{- sub_schema_values.persistentVolumeClaim("storage", size='1Gi') }}
 {{- sub_schema_values.resources(requests_memory='50Mi', requests_cpu='50m', limits_memory='50Mi') }}
 {{- sub_schema_values.serviceAccount() }}
 {{- sub_schema_values.serviceMonitors() }}

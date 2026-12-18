@@ -591,9 +591,11 @@ all_components_details = [
         is_shared_component=True,
         has_additional_config=False,
         has_ingress=False,
+        has_storage=True,
         is_singleton=True,
         makes_outbound_requests=False,
         has_ephemeral_storage=False,
+        ignore_unreferenced_mounts={"valkey": ("/data",)},
         sidecars=(
             SidecarDetails(
                 name="valkey-exporter",

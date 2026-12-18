@@ -1,0 +1,38 @@
+{{- /*
+Copyright 2026 Element Creations Ltd
+
+SPDX-License-Identifier: AGPL-3.0-only
+*/ -}}
+
+
+{{- if (include "element-io.valkey.internalValkeyEnabled" (dict "root" $)) -}}
+{{- with $.Values.valkey -}}
+{{- if (include "element-io.ess-library.storage.constructPvc" (dict "root" $ "context" .storage)) }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  annotations:
+    helm.sh/resource-policy: {{ .storage.resourcePolicy | default $.Values.storage.resourcePolicy }}
+  labels:
+    {{- include "element-io.valkey.labels" (dict "root" $ "context" .) | nindent 4 }}
+  name: {{ $.Release.Name }}-valkey
+  namespace: {{ $.Release.Namespace }}
+spec:
+{{- with coalesce .storage.storageClassName $.Values.storage.storageClassName }}
+  storageClassName: {{ . }}
+{{- end }}
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: {{ .storage.size }}
+{{- with .storage.volumeName }}
+  volumeName: {{ . }}
+{{- end }}
+{{- with .storage.selector }}
+  selector:
+  {{ toYaml . | nindent 4 }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}

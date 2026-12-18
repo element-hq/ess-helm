@@ -28,8 +28,8 @@ databases 16
 always-show-logo no
 stop-writes-on-bgsave-error yes
 
-# We never save to the disk
-save ''
+# We save to disk every 60s if at least 1 key has changed
+save 60 1
 
 replica-serve-stale-data yes
 replica-read-only yes

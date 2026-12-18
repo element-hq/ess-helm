@@ -66,6 +66,9 @@
     "podSecurityContext": {
       "$ref": "file://common/podSecurityContext.json"
     },
+    "storage": {
+      "$ref": "file://common/persistentVolumeClaim.json"
+    },
     "resources": {
       "$ref": "file://common/resources.json"
     },

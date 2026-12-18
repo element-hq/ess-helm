@@ -69,6 +69,8 @@ spec:
           name: config
           readOnly: true
           subPath: valkey.conf
+        - name: storage
+          mountPath: /data
 {{- range .extraVolumeMounts }}
         - {{ (. | toYaml) | nindent 10 }}
 {{- end }}
@@ -111,6 +113,7 @@ spec:
           name: "{{ $.Release.Name }}-valkey"
           defaultMode: 288
         name: config
+      {{- include "element-io.ess-library.storage.volume" (dict "root" $ "context" (dict "storage" .storage "volumeName" "storage" "defaultClaimName" (printf "%s-valkey" $.Release.Name))) | nindent 6 }}
 {{- range .extraVolumes }}
       - {{- (tpl (. | toYaml) $) | nindent 8 }}
 {{- end }}
