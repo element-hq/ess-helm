@@ -56,6 +56,12 @@ image:
 {{ priorityClassName(global=true) }}
 {{ schedulerName(global=true) }}
 {{ runtimeClassName(global=true) }}
+
+## Set hostUsers to false to give each pod its own user namespace across all workloads.
+## This requires Kubernetes and container runtime support for user namespaces and is
+## incompatible with host networking, including matrixRTC.sfu.hostNetwork: true.
+## Leave unset to use the Kubernetes default.
+# hostUsers: false
 {{ affinity(global=true) }}
 
 ## The cluster's domain name which will be appended to URLs of internal Services (<name>.<namespace>.svc.<clusterDomain>).

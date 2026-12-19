@@ -222,6 +222,12 @@ schedulerName: ""
 ## More info: https://kubernetes.io/docs/concepts/containers/runtime-class/
 runtimeClassName: ""
 
+## Set hostUsers to false to give each pod its own user namespace across all workloads.
+## This requires Kubernetes and container runtime support for user namespaces and is
+## incompatible with host networking, including matrixRTC.sfu.hostNetwork: true.
+## Leave unset to use the Kubernetes default.
+# hostUsers: false
+
 ## Default affinity rules applied to the pods of all components.
 ## Configured independently per affinity type (nodeAffinity, podAffinity, podAntiAffinity).
 ## A component that sets one of these affinity types overrides only that type for that component; the other types are still inherited from here.
