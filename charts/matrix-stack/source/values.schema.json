@@ -165,6 +165,9 @@
     "runtimeClassName": {
       "type": "string"
     },
+    "hostUsers": {
+      "type": "boolean"
+    },
     "affinity": {
       "$ref": "file://common/affinity.json"
     },

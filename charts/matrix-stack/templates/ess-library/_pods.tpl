@@ -34,6 +34,9 @@ hostAliases:
   {{- tpl (toYaml . | nindent 2) $root }}
 {{- end }}
 {{- end }}
+{{- if hasKey $root.Values "hostUsers" }}
+hostUsers: {{ $root.Values.hostUsers }}
+{{- end }}
 {{- with .podSecurityContext }}
 securityContext:
   {{- toYaml . | nindent 2 }}

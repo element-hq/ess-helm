@@ -172,6 +172,9 @@
     "runtimeClassName": {
       "type": "string"
     },
+    "hostUsers": {
+      "type": "boolean"
+    },
     "affinity": {
       "$ref": "#/$defs/common_affinity"
     },
