@@ -738,7 +738,7 @@ extraVolumeMounts: []
 extraInitContainers: []
 {% endmacro %}
 
-{% macro exposedServicePort(name, port, portType='NodePort', defaultEnabled=true, tlsSecret=false, nodePortTemplate='') %}
+{% macro exposedServicePort(name, port, portType='NodePort', defaultEnabled=true, tlsSecret=false, privateKey=false, nodePortTemplate='') %}
 {{ name }}:
   enabled: {{ 'true' if defaultEnabled else 'false' }}
   # Annotations to be added to this service
@@ -773,6 +773,13 @@ extraInitContainers: []
   # When false, TLS termination is handled by an external load balancer or proxy
   tlsTerminationOnPod: true
 {% endif %}
+{%- if privateKey %}
+  privateKey:
+    # Private key algorithm, one of RSA, ECDSA or Ed25519
+    algorithm: RSA
+    # Private key bit size
+    size: 3072
+{%- endif %}
 {%- endmacro %}
 
 {% macro exposedServicePortRange(name, startPort, endPort, portType='NodePort', nodePortTemplate='') %}
