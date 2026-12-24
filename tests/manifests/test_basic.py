@@ -60,6 +60,9 @@ async def test_values_file_renders_idempotent(values, make_templates):
         second_render[template_id(template)] = template
 
     assert set(first_render.keys()) == set(second_render.keys()), "Values file should render the same templates"
+    assert list(first_render.keys()) == list(second_render.keys()), (
+        "Values file should render the templates in the same order"
+    )
     for id in first_render:
         assert first_render[id] == second_render[id], f"Template {id} should be rendered the same twice"
 
